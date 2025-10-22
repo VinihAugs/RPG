@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { api, Character } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -13,23 +13,6 @@ import CharacterNotes from "@/components/character/CharacterNotes";
 import CharacterCreationForm from "@/components/character/CharacterCreationForm";
 import DiceRoller from "@/components/DiceRoller";
 
-interface Character {
-  id: string;
-  name: string;
-  race: string;
-  class: string;
-  level: number;
-  experience: number;
-  strength: number;
-  dexterity: number;
-  constitution: number;
-  intelligence: number;
-  wisdom: number;
-  charisma: number;
-  max_hp: number;
-  current_hp: number;
-  armor_class: number;
-}
 
 const CharacterSheet = () => {
   const { id } = useParams();
@@ -38,6 +21,20 @@ const CharacterSheet = () => {
   const [character, setCharacter] = useState<Character | null>(null);
   const [loading, setLoading] = useState(true);
   const [showDiceRoller, setShowDiceRoller] = useState(false);
+
+  // Helper function to transform character data for CharacterStats
+  const transformCharacterForStats = (char: Character) => ({
+    strength: char.attributes.strength,
+    dexterity: char.attributes.dexterity,
+    constitution: char.attributes.constitution,
+    intelligence: char.attributes.intelligence,
+    wisdom: char.attributes.wisdom,
+    charisma: char.attributes.charisma,
+    max_hp: char.combat.maxHp,
+    current_hp: char.combat.currentHp,
+    armor_class: char.combat.armorClass,
+    experience: char.experience
+  });
 
   useEffect(() => {
     if (id && id !== "new") {
@@ -49,14 +46,8 @@ const CharacterSheet = () => {
 
   const loadCharacter = async () => {
     try {
-      const { data, error } = await supabase
-        .from("characters")
-        .select("*")
-        .eq("id", id)
-        .single();
-
-      if (error) throw error;
-      setCharacter(data);
+      const response = await api.getCharacter(id!);
+      setCharacter(response.character);
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -153,19 +144,19 @@ const CharacterSheet = () => {
           </TabsList>
 
           <TabsContent value="stats">
-            <CharacterStats character={character} />
+            <CharacterStats character={transformCharacterForStats(character)} />
           </TabsContent>
 
           <TabsContent value="equipment">
-            <CharacterEquipment characterId={character.id} />
+            <CharacterEquipment characterId={character._id} />
           </TabsContent>
 
           <TabsContent value="spells">
-            <CharacterSpells characterId={character.id} />
+            <CharacterSpells characterId={character._id} />
           </TabsContent>
 
           <TabsContent value="notes">
-            <CharacterNotes characterId={character.id} />
+            <CharacterNotes characterId={character._id} />
           </TabsContent>
         </Tabs>
       </div>

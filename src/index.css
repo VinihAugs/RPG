@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    /* D&D Fantasy Theme - Dark & Mystical */
+    --background: 270 40% 8%;
+    --foreground: 45 100% 95%;
+
+    --card: 270 35% 12%;
+    --card-foreground: 45 100% 95%;
+
+    --popover: 270 40% 10%;
+    --popover-foreground: 45 100% 95%;
+
+    /* Primary - Mystical Purple */
+    --primary: 270 70% 50%;
+    --primary-foreground: 45 100% 95%;
+    --primary-glow: 270 80% 65%;
+
+    /* Secondary - Magical Gold */
+    --secondary: 45 90% 55%;
+    --secondary-foreground: 270 40% 8%;
+
+    --muted: 270 25% 20%;
+    --muted-foreground: 45 60% 70%;
+
+    /* Accent - Amber/Bronze */
+    --accent: 35 80% 50%;
+    --accent-foreground: 270 40% 8%;
+
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 45 100% 95%;
+
+    --border: 270 30% 25%;
+    --input: 270 30% 18%;
+    --ring: 270 70% 50%;
+
+    --radius: 0.75rem;
+
+    /* Gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(270 70% 30%), hsl(270 50% 15%));
+    --gradient-card: linear-gradient(135deg, hsl(270 35% 12%), hsl(270 30% 10%));
+    --gradient-mystical: linear-gradient(135deg, hsl(270 70% 50%), hsl(45 90% 55%));
+    
+    /* Shadows */
+    --shadow-glow: 0 0 30px hsl(270 70% 50% / 0.4);
+    --shadow-card: 0 10px 40px hsl(270 40% 5% / 0.6);
+    
+    /* Transitions */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .dark {
+    /* Dark mode same as light for this theme */
+    --background: 270 40% 8%;
+    --foreground: 45 100% 95%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}

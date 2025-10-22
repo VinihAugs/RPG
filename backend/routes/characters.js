@@ -1,0 +1,362 @@
+const express = require('express');
+const { body, validationResult } = require('express-validator');
+const Character = require('../models/Character');
+const { authenticateToken } = require('../middleware/auth');
+
+const router = express.Router();
+
+// @route   GET /api/characters
+// @desc    Obter todos os personagens do usuário
+// @access  Private
+router.get('/', authenticateToken, async (req, res) => {
+  try {
+    const characters = await Character.find({ userId: req.user._id })
+      .select('-equipment -spells -notes') // Excluir campos grandes na listagem
+      .sort({ createdAt: -1 });
+
+    res.json({
+      characters,
+      count: characters.length
+    });
+  } catch (error) {
+    console.error('Erro ao buscar personagens:', error);
+    res.status(500).json({
+      message: 'Erro interno do servidor'
+    });
+  }
+});
+
+// @route   GET /api/characters/:id
+// @desc    Obter personagem específico
+// @access  Private
+router.get('/:id', authenticateToken, async (req, res) => {
+  try {
+    const character = await Character.findOne({
+      _id: req.params.id,
+      userId: req.user._id
+    });
+
+    if (!character) {
+      return res.status(404).json({
+        message: 'Personagem não encontrado'
+      });
+    }
+
+    res.json({ character });
+  } catch (error) {
+    console.error('Erro ao buscar personagem:', error);
+    res.status(500).json({
+      message: 'Erro interno do servidor'
+    });
+  }
+});
+
+// @route   POST /api/characters
+// @desc    Criar novo personagem
+// @access  Private
+router.post('/', [
+  authenticateToken,
+  body('name')
+    .trim()
+    .isLength({ min: 1, max: 50 })
+    .withMessage('Nome deve ter entre 1 e 50 caracteres'),
+  body('race')
+    .isIn([
+      'Humano', 'Elfo', 'Anão', 'Halfling', 'Draconato', 
+      'Gnomo', 'Meio-Elfo', 'Meio-Orc', 'Tiefling'
+    ])
+    .withMessage('Raça inválida'),
+  body('class')
+    .isIn([
+      'Bárbaro', 'Bardo', 'Clérigo', 'Druida', 'Guerreiro',
+      'Monge', 'Paladino', 'Patrulheiro', 'Ladino', 'Feiticeiro',
+      'Bruxo', 'Mago'
+    ])
+    .withMessage('Classe inválida'),
+  body('level')
+    .optional()
+    .isInt({ min: 1, max: 20 })
+    .withMessage('Nível deve ser entre 1 e 20'),
+  body('attributes.strength')
+    .optional()
+    .isInt({ min: 1, max: 30 })
+    .withMessage('Força deve ser entre 1 e 30'),
+  body('attributes.dexterity')
+    .optional()
+    .isInt({ min: 1, max: 30 })
+    .withMessage('Destreza deve ser entre 1 e 30'),
+  body('attributes.constitution')
+    .optional()
+    .isInt({ min: 1, max: 30 })
+    .withMessage('Constituição deve ser entre 1 e 30'),
+  body('attributes.intelligence')
+    .optional()
+    .isInt({ min: 1, max: 30 })
+    .withMessage('Inteligência deve ser entre 1 e 30'),
+  body('attributes.wisdom')
+    .optional()
+    .isInt({ min: 1, max: 30 })
+    .withMessage('Sabedoria deve ser entre 1 e 30'),
+  body('attributes.charisma')
+    .optional()
+    .isInt({ min: 1, max: 30 })
+    .withMessage('Carisma deve ser entre 1 e 30')
+], async (req, res) => {
+  try {
+    // Verificar erros de validação
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        message: 'Dados inválidos',
+        errors: errors.array()
+      });
+    }
+
+    const characterData = {
+      userId: req.user._id,
+      name: req.body.name,
+      race: req.body.race,
+      class: req.body.class,
+      level: req.body.level || 1,
+      experience: req.body.experience || 0,
+      attributes: {
+        strength: req.body.attributes?.strength || 10,
+        dexterity: req.body.attributes?.dexterity || 10,
+        constitution: req.body.attributes?.constitution || 10,
+        intelligence: req.body.attributes?.intelligence || 10,
+        wisdom: req.body.attributes?.wisdom || 10,
+        charisma: req.body.attributes?.charisma || 10
+      },
+      avatarUrl: req.body.avatarUrl || null,
+      background: req.body.background || '',
+      alignment: req.body.alignment || null
+    };
+
+    const character = new Character(characterData);
+    await character.save();
+
+    res.status(201).json({
+      message: 'Personagem criado com sucesso',
+      character
+    });
+  } catch (error) {
+    console.error('Erro ao criar personagem:', error);
+    res.status(500).json({
+      message: 'Erro interno do servidor'
+    });
+  }
+});
+
+// @route   PUT /api/characters/:id
+// @desc    Atualizar personagem
+// @access  Private
+router.put('/:id', [
+  authenticateToken,
+  body('name')
+    .optional()
+    .trim()
+    .isLength({ min: 1, max: 50 })
+    .withMessage('Nome deve ter entre 1 e 50 caracteres'),
+  body('level')
+    .optional()
+    .isInt({ min: 1, max: 20 })
+    .withMessage('Nível deve ser entre 1 e 20'),
+  body('experience')
+    .optional()
+    .isInt({ min: 0 })
+    .withMessage('Experiência não pode ser negativa'),
+  body('combat.currentHp')
+    .optional()
+    .isInt({ min: 0 })
+    .withMessage('HP atual não pode ser negativo')
+], async (req, res) => {
+  try {
+    // Verificar erros de validação
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        message: 'Dados inválidos',
+        errors: errors.array()
+      });
+    }
+
+    const character = await Character.findOne({
+      _id: req.params.id,
+      userId: req.user._id
+    });
+
+    if (!character) {
+      return res.status(404).json({
+        message: 'Personagem não encontrado'
+      });
+    }
+
+    // Atualizar campos permitidos
+    const allowedUpdates = [
+      'name', 'level', 'experience', 'avatarUrl', 'background', 
+      'alignment', 'equipment', 'spells', 'notes'
+    ];
+
+    allowedUpdates.forEach(field => {
+      if (req.body[field] !== undefined) {
+        character[field] = req.body[field];
+      }
+    });
+
+    // Atualizar atributos se fornecidos
+    if (req.body.attributes) {
+      Object.keys(req.body.attributes).forEach(attr => {
+        if (req.body.attributes[attr] !== undefined) {
+          character.attributes[attr] = req.body.attributes[attr];
+        }
+      });
+    }
+
+    // Atualizar status de combate se fornecido
+    if (req.body.combat) {
+      Object.keys(req.body.combat).forEach(stat => {
+        if (req.body.combat[stat] !== undefined) {
+          character.combat[stat] = req.body.combat[stat];
+        }
+      });
+    }
+
+    await character.save();
+
+    res.json({
+      message: 'Personagem atualizado com sucesso',
+      character
+    });
+  } catch (error) {
+    console.error('Erro ao atualizar personagem:', error);
+    res.status(500).json({
+      message: 'Erro interno do servidor'
+    });
+  }
+});
+
+// @route   DELETE /api/characters/:id
+// @desc    Deletar personagem
+// @access  Private
+router.delete('/:id', authenticateToken, async (req, res) => {
+  try {
+    const character = await Character.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.user._id
+    });
+
+    if (!character) {
+      return res.status(404).json({
+        message: 'Personagem não encontrado'
+      });
+    }
+
+    res.json({
+      message: 'Personagem deletado com sucesso'
+    });
+  } catch (error) {
+    console.error('Erro ao deletar personagem:', error);
+    res.status(500).json({
+      message: 'Erro interno do servidor'
+    });
+  }
+});
+
+// @route   POST /api/characters/:id/heal
+// @desc    Curar personagem
+// @access  Private
+router.post('/:id/heal', [
+  authenticateToken,
+  body('amount')
+    .isInt({ min: 1 })
+    .withMessage('Quantidade de cura deve ser positiva')
+], async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        message: 'Dados inválidos',
+        errors: errors.array()
+      });
+    }
+
+    const character = await Character.findOne({
+      _id: req.params.id,
+      userId: req.user._id
+    });
+
+    if (!character) {
+      return res.status(404).json({
+        message: 'Personagem não encontrado'
+      });
+    }
+
+    const healAmount = req.body.amount;
+    const newHp = Math.min(
+      character.combat.currentHp + healAmount,
+      character.combat.maxHp
+    );
+
+    character.combat.currentHp = newHp;
+    await character.save();
+
+    res.json({
+      message: `Personagem curado em ${healAmount} HP`,
+      character
+    });
+  } catch (error) {
+    console.error('Erro ao curar personagem:', error);
+    res.status(500).json({
+      message: 'Erro interno do servidor'
+    });
+  }
+});
+
+// @route   POST /api/characters/:id/damage
+// @desc    Causar dano ao personagem
+// @access  Private
+router.post('/:id/damage', [
+  authenticateToken,
+  body('amount')
+    .isInt({ min: 1 })
+    .withMessage('Quantidade de dano deve ser positiva')
+], async (req, res) => {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        message: 'Dados inválidos',
+        errors: errors.array()
+      });
+    }
+
+    const character = await Character.findOne({
+      _id: req.params.id,
+      userId: req.user._id
+    });
+
+    if (!character) {
+      return res.status(404).json({
+        message: 'Personagem não encontrado'
+      });
+    }
+
+    const damageAmount = req.body.amount;
+    const newHp = Math.max(character.combat.currentHp - damageAmount, 0);
+
+    character.combat.currentHp = newHp;
+    await character.save();
+
+    res.json({
+      message: `Personagem sofreu ${damageAmount} de dano`,
+      character
+    });
+  } catch (error) {
+    console.error('Erro ao causar dano:', error);
+    res.status(500).json({
+      message: 'Erro interno do servidor'
+    });
+  }
+});
+
+module.exports = router;

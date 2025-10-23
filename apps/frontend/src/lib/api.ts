@@ -344,6 +344,74 @@ class ApiClient {
 
     return response.data;
   }
+
+  // Ícones de personagem (com cache)
+  private characterIconsCache: { id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string }[] | null = null;
+  
+  async getCharacterIcons(): Promise<{ id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string }[]> {
+    // Retornar cache se disponível
+    if (this.characterIconsCache) {
+      return this.characterIconsCache;
+    }
+    
+    const response = await this.request<{
+      success: boolean;
+      data: { id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string }[];
+      count: number;
+    }>('/character-icons');
+
+    // Armazenar no cache
+    this.characterIconsCache = response.data;
+    return response.data;
+  }
+
+  // Buscar ícone específico por raça, classe e gênero
+  async getCharacterIcon(id_raca: number, id_classe: number, genero: string): Promise<{ id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string } | null> {
+    try {
+      const response = await this.request<{
+        success: boolean;
+        data: { id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string };
+      }>(`/character-icons/${id_raca}/${id_classe}/${genero}`);
+
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao buscar ícone:', error);
+      return null;
+    }
+  }
+
+  // Buscar ícones por raça
+  async getCharacterIconsByRace(id_raca: number): Promise<{ id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string }[]> {
+    const response = await this.request<{
+      success: boolean;
+      data: { id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string }[];
+      count: number;
+    }>(`/character-icons/race/${id_raca}`);
+
+    return response.data;
+  }
+
+  // Buscar ícones por classe
+  async getCharacterIconsByClass(id_classe: number): Promise<{ id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string }[]> {
+    const response = await this.request<{
+      success: boolean;
+      data: { id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string }[];
+      count: number;
+    }>(`/character-icons/class/${id_classe}`);
+
+    return response.data;
+  }
+
+  // Buscar combinações únicas de raça/classe
+  async getCharacterIconCombinations(): Promise<{ _id: { id_raca: number; id_classe: number }; generos: string[]; total: number }[]> {
+    const response = await this.request<{
+      success: boolean;
+      data: { _id: { id_raca: number; id_classe: number }; generos: string[]; total: number }[];
+      count: number;
+    }>('/character-icons/combinations');
+
+    return response.data;
+  }
 }
 
 // Instância singleton da API

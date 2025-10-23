@@ -2,10 +2,20 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, TokenManager, Character } from "../lib/api";
 import { Button } from "../components/ui/button";
-import { Card, CardContent } from "../components/ui/card";
-import { Plus, LogOut, User } from "lucide-react";
+import { Plus, LogOut, Pencil, Trash2 } from "lucide-react";
 import { useToast } from "../hooks/use-toast";
 import characterPlaceholder from "../assets/character-placeholder.jpg";
+import dungeonBg from "../assets/dungeon-bg.jpg";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../components/ui/alert-dialog";
 
 // Removido interface Character duplicada - usando a do api.ts
 
@@ -15,6 +25,9 @@ const Characters = () => {
   const [characters, setCharacters] = useState<Character[]>([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
+  const [managingMode, setManagingMode] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [characterToDelete, setCharacterToDelete] = useState<Character | null>(null);
 
   useEffect(() => {
     checkUser();
@@ -69,6 +82,35 @@ const Characters = () => {
     navigate("/character/new");
   };
 
+  const handleDeleteCharacter = async () => {
+    if (!characterToDelete) return;
+
+    try {
+      await api.deleteCharacter(characterToDelete._id);
+
+      toast({
+        title: "Personagem excluído",
+        description: `${characterToDelete.name} foi removido com sucesso.`,
+      });
+
+      setCharacters(characters.filter(c => c._id !== characterToDelete._id));
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Erro ao excluir personagem",
+        description: error.message,
+      });
+    } finally {
+      setDeleteDialogOpen(false);
+      setCharacterToDelete(null);
+    }
+  };
+
+  const openDeleteDialog = (character: Character) => {
+    setCharacterToDelete(character);
+    setDeleteDialogOpen(true);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -78,66 +120,117 @@ const Characters = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background p-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-4xl font-bold bg-gradient-mystical bg-clip-text text-transparent mb-2">
-              Seus Personagens
-            </h1>
-            <p className="text-muted-foreground">Selecione um personagem ou crie um novo</p>
-          </div>
-          <Button variant="outline" onClick={handleLogout} className="gap-2">
-            <LogOut className="h-4 w-4" />
-            Sair
-          </Button>
-        </div>
+    <>
+      <div 
+        className="min-h-screen flex flex-col items-center justify-center p-8 relative bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${dungeonBg})` }}
+      >
+        {/* Overlay escuro para melhorar legibilidade */}
+        <div className="absolute inset-0 bg-background/80" />
+        
+        {/* Botão de Logout */}
+        <Button 
+          variant="ghost" 
+          onClick={handleLogout} 
+          className="absolute top-6 right-6 gap-2 text-muted-foreground hover:text-foreground z-10"
+        >
+          <LogOut className="h-4 w-4" />
+          Sair
+        </Button>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          <Card 
-            className="cursor-pointer hover:shadow-glow transition-all duration-300 border-dashed border-2 border-primary/50 hover:border-primary"
-            onClick={handleNewCharacter}
-          >
-            <CardContent className="flex flex-col items-center justify-center h-64 p-6">
-              <div className="rounded-full bg-primary/10 p-6 mb-4">
-                <Plus className="h-12 w-12 text-primary" />
-              </div>
-              <h3 className="text-xl font-bold text-center">Novo Personagem</h3>
-              <p className="text-sm text-muted-foreground text-center mt-2">
-                Crie uma nova ficha
-              </p>
-            </CardContent>
-          </Card>
+        {/* Título */}
+        <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-16 text-center z-10">
+          Quem vai partir em uma aventura?
+        </h1>
 
+        {/* Avatares dos Personagens */}
+        <div className="flex flex-wrap items-center justify-center gap-8 mb-12 max-w-4xl z-10">
           {characters.map((character) => (
-            <Card 
-              key={character._id}
-              className="cursor-pointer hover:shadow-glow transition-all duration-300 overflow-hidden group"
-              onClick={() => handleSelectCharacter(character._id)}
+            <div 
+              key={character._id} 
+              className="flex flex-col items-center gap-3 group relative"
             >
-              <div className="relative h-48 overflow-hidden bg-gradient-card">
-                <img 
-                  src={character.avatarUrl || characterPlaceholder}
-                  alt={character.name}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-4">
-                  <div className="flex items-center gap-2 mb-1">
-                    <User className="h-4 w-4 text-secondary" />
-                    <span className="text-xs text-secondary font-medium">Nível {character.level}</span>
-                  </div>
-                  <h3 className="text-xl font-bold text-foreground">{character.name}</h3>
-                  <p className="text-sm text-muted-foreground">
-                    {character.race} • {character.class}
-                  </p>
+              <div
+                className={`relative ${managingMode ? 'cursor-default' : 'cursor-pointer'}`}
+                onClick={() => !managingMode && handleSelectCharacter(character._id)}
+              >
+                <div className="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-border hover:border-primary transition-all duration-300 overflow-hidden bg-card">
+                  <img
+                    src={character.avatarUrl || characterPlaceholder}
+                    alt={character.name}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                  />
                 </div>
+                
+                {/* Botões de Edição/Exclusão no Modo Gerenciar */}
+                {managingMode && (
+                  <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 flex gap-2">
+                    <Button
+                      size="icon"
+                      variant="secondary"
+                      className="h-8 w-8 rounded-full"
+                      onClick={() => handleSelectCharacter(character._id)}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="destructive"
+                      className="h-8 w-8 rounded-full"
+                      onClick={() => openDeleteDialog(character)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
               </div>
-            </Card>
+              
+              <span className="text-foreground font-medium text-lg">{character.name}</span>
+            </div>
           ))}
+
+          {/* Botão Adicionar Novo */}
+          <div className="flex flex-col items-center gap-3 group">
+            <div
+              className="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-dashed border-border hover:border-primary transition-all duration-300 flex items-center justify-center cursor-pointer bg-card/50 hover:bg-card"
+              onClick={handleNewCharacter}
+            >
+              <Plus className="h-12 w-12 text-muted-foreground group-hover:text-primary transition-colors" />
+            </div>
+            <span className="text-muted-foreground font-medium text-lg">Adicionar Novo</span>
+          </div>
         </div>
+
+        {/* Botão Gerenciar Perfis */}
+        <Button
+          variant="outline"
+          size="lg"
+          onClick={() => setManagingMode(!managingMode)}
+          className="px-8 z-10"
+        >
+          {managingMode ? "CONCLUIR" : "GERENCIAR PERFIS"}
+        </Button>
       </div>
-    </div>
+
+      {/* Dialog de Confirmação de Exclusão */}
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir Personagem</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir <strong>{characterToDelete?.name}</strong>? 
+              Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDeleteCharacter} className="bg-destructive hover:bg-destructive/90">
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 };
 

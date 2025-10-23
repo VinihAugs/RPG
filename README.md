@@ -1,6 +1,18 @@
-# 🎲 Character Forge - RPG Character Manager
+# 🎲 Arcane Registry - Character Manager
 
 Um sistema completo de gerenciamento de fichas de personagens para D&D 5ª edição, com interface moderna e backend robusto.
+
+## 📁 Estrutura do Monorepo
+
+```
+rpg-monorepo/
+├── apps/
+│   ├── frontend/          # Aplicação React (Frontend)
+│   └── backend/           # API Node.js (Backend)
+├── packages/              # Pacotes compartilhados (futuro)
+├── package.json           # Configuração do workspace
+└── README.md
+```
 
 ## ✨ Funcionalidades
 
@@ -37,39 +49,41 @@ Um sistema completo de gerenciamento de fichas de personagens para D&D 5ª ediç
 ### 1. Clone o repositório
 ```bash
 git clone <SEU_REPOSITORIO>
-cd RPG
+cd rpg-monorepo
 ```
 
-### 2. Configure o Backend
+### 2. Instalação Completa (Recomendado)
 
 ```bash
-# Navegue para a pasta do backend
-cd backend
+# Instala todas as dependências do monorepo
+npm run install:all
+```
 
-# Instale as dependências
-npm install
+### 3. Configuração do Backend
 
+```bash
 # Configure as variáveis de ambiente
-# Copie config.env para .env e configure:
+# Copie apps/backend/config.env para apps/backend/.env e configure:
 # - MONGODB_URI (sua string de conexão MongoDB)
 # - JWT_SECRET (chave secreta para JWT)
 # - PORT (porta do servidor, padrão: 3001)
+```
 
-# Inicie o servidor
+### 4. Execução
+
+#### Opção 1: Executar tudo junto (Recomendado)
+```bash
+# Inicia frontend e backend simultaneamente
 npm run dev
 ```
 
-### 3. Configure o Frontend
-
+#### Opção 2: Executar separadamente
 ```bash
-# Volte para a pasta raiz
-cd ..
+# Terminal 1 - Backend
+npm run dev:backend
 
-# Instale as dependências
-npm install
-
-# Inicie o frontend
-npm run dev
+# Terminal 2 - Frontend  
+npm run dev:frontend
 ```
 
 ## 🌐 URLs de Acesso
@@ -165,7 +179,24 @@ npm run dev
 
 ## 📝 Scripts Disponíveis
 
-### Frontend
+### Monorepo (Raiz)
+```bash
+npm run dev              # Inicia frontend e backend juntos
+npm run dev:frontend     # Inicia apenas o frontend
+npm run dev:backend      # Inicia apenas o backend
+npm run build            # Build do frontend
+npm run build:frontend   # Build do frontend
+npm run build:backend    # Build do backend
+npm run start            # Inicia frontend e backend em produção
+npm run start:frontend   # Inicia frontend em produção
+npm run start:backend    # Inicia backend em produção
+npm run lint             # Linting do frontend
+npm run install:all      # Instala todas as dependências
+npm run clean            # Limpa builds
+npm run test             # Executa todos os testes
+```
+
+### Frontend (apps/frontend)
 ```bash
 npm run dev      # Servidor de desenvolvimento
 npm run build    # Build para produção
@@ -173,7 +204,7 @@ npm run preview  # Preview do build
 npm run lint     # Linting do código
 ```
 
-### Backend
+### Backend (apps/backend)
 ```bash
 npm run dev      # Servidor de desenvolvimento
 npm start        # Servidor de produção
@@ -202,4 +233,4 @@ Este projeto está sob a licença MIT. Veja o arquivo `LICENSE` para mais detalh
 
 ---
 
-**Desenvolvido com ❤️ para a comunidade RPG** 🎲✨
+**Desenvolvido com ❤️ para a comunidade de aventuras épicas** 🎲✨

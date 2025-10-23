@@ -1,12 +1,16 @@
 # Dependencies
 node_modules/
-backend/node_modules/
+apps/*/node_modules/
+packages/*/node_modules/
 
 # Build outputs
 dist/
 dist-ssr/
 build/
-backend/dist/
+apps/*/dist/
+apps/*/build/
+packages/*/dist/
+packages/*/build/
 
 # Environment variables
 .env
@@ -14,7 +18,8 @@ backend/dist/
 .env.development.local
 .env.test.local
 .env.production.local
-backend/.env
+apps/*/.env
+packages/*/.env
 
 # Logs
 logs

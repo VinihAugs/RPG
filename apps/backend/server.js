@@ -11,6 +11,7 @@ const characterRoutes = require('./routes/characters');
 const userRoutes = require('./routes/users');
 const classRoutes = require('./routes/classes');
 const raceRoutes = require('./routes/races');
+const characterIconsRoutes = require('./routes/characterIcons');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -55,6 +56,7 @@ app.use('/api/characters', characterRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/classes', classRoutes);
 app.use('/api/races', raceRoutes);
+app.use('/api/character-icons', characterIconsRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

@@ -17,6 +17,7 @@ export interface Character {
   name: string;
   race: string;
   class: string;
+  subclass?: string;
   level: number;
   experience: number;
   attributes: {
@@ -35,6 +36,9 @@ export interface Character {
   avatarUrl?: string;
   background?: string;
   alignment?: string;
+  skills?: string[];
+  savingThrows?: string[];
+  languages?: string[];
   equipment?: Array<{
     name: string;
     type: string;
@@ -316,9 +320,9 @@ class ApiClient {
   }
 
   // Raças de personagem (com cache)
-  private racesCache: { id: number; raca_subraca: string; deslocamento: string }[] | null = null;
+  private racesCache: { id: number; raca_subraca: string; deslocamento: string; bonus_pv_por_nivel_racial: number }[] | null = null;
   
-  async getRaces(): Promise<{ id: number; raca_subraca: string; deslocamento: string }[]> {
+  async getRaces(): Promise<{ id: number; raca_subraca: string; deslocamento: string; bonus_pv_por_nivel_racial: number }[]> {
     // Retornar cache se disponível
     if (this.racesCache) {
       return this.racesCache;
@@ -326,7 +330,7 @@ class ApiClient {
     
     const response = await this.request<{
       success: boolean;
-      data: { id: number; raca_subraca: string; deslocamento: string }[];
+      data: { id: number; raca_subraca: string; deslocamento: string; bonus_pv_por_nivel_racial: number }[];
       count: number;
     }>('/races');
 
@@ -343,6 +347,80 @@ class ApiClient {
     }>(`/races/${id}/complete`);
 
     return response.data;
+  }
+
+  // Buscar dados completos de uma classe específica
+  async getClassData(className: string): Promise<{ dado_vida: number } | null> {
+    try {
+      const classes = await this.getCharacterClasses();
+      const selectedClass = classes.find(cls => cls.name_class === className);
+      
+      if (!selectedClass) {
+        return null;
+      }
+
+      const response = await this.request<{
+        success: boolean;
+        data: { dado_vida: number };
+      }>(`/classes/${selectedClass.id}`);
+
+      if (!response.success) {
+        return null;
+      }
+
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao buscar dados da classe:', error);
+      return null;
+    }
+  }
+
+  // Buscar dados completos de uma raça específica
+  async getRaceData(raceName: string): Promise<{ bonus_pv_por_nivel_racial: number } | null> {
+    try {
+      const races = await this.getRaces();
+      const selectedRace = races.find(race => race.raca_subraca === raceName);
+      
+      if (!selectedRace) {
+        return null;
+      }
+
+      // Retornar dados diretamente do cache (já inclui bonus_pv_por_nivel_racial)
+      return {
+        bonus_pv_por_nivel_racial: selectedRace.bonus_pv_por_nivel_racial
+      };
+    } catch (error) {
+      console.error('Erro ao buscar dados da raça:', error);
+      return null;
+    }
+  }
+
+  // Proficiências de classe (com cache)
+  private classPericCache: { [key: number]: any } = {};
+  
+  async getClassPeric(classId: number): Promise<any | null> {
+    try {
+      // Retornar cache se disponível
+      if (this.classPericCache[classId]) {
+        return this.classPericCache[classId];
+      }
+
+      const response = await this.request<{
+        success: boolean;
+        data: any;
+      }>(`/class-peric/${classId}`);
+
+      if (!response.success) {
+        return null;
+      }
+
+      // Armazenar no cache
+      this.classPericCache[classId] = response.data;
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao buscar proficiências da classe:', error);
+      return null;
+    }
   }
 
   // Ícones de personagem (com cache)
@@ -411,6 +489,87 @@ class ApiClient {
     }>('/character-icons/combinations');
 
     return response.data;
+  }
+
+  // Subclasses de personagem (com cache)
+  private subclassesCache: { id_subclasse: number; id_classe: number; nome_subclasse: string; nivel_escolha: number }[] | null = null;
+  
+  async getSubclasses(): Promise<{ id_subclasse: number; id_classe: number; nome_subclasse: string; nivel_escolha: number }[]> {
+    // Retornar cache se disponível
+    if (this.subclassesCache) {
+      return this.subclassesCache;
+    }
+    
+    const response = await this.request<{
+      success: boolean;
+      data: { id_subclasse: number; id_classe: number; nome_subclasse: string; nivel_escolha: number }[];
+      count: number;
+    }>('/subclasses');
+
+    // Armazenar no cache
+    this.subclassesCache = response.data;
+    return response.data;
+  }
+
+  // Buscar subclasses por classe específica
+  async getSubclassesByClass(id_classe: number): Promise<{ id_subclasse: number; id_classe: number; nome_subclasse: string; nivel_escolha: number }[]> {
+    const response = await this.request<{
+      success: boolean;
+      data: { id_subclasse: number; id_classe: number; nome_subclasse: string; nivel_escolha: number }[];
+      count: number;
+    }>(`/subclasses/class/${id_classe}`);
+
+    return response.data;
+  }
+
+  // Buscar subclasse específica
+  async getSubclass(id_subclasse: number): Promise<{ id_subclasse: number; id_classe: number; nome_subclasse: string; nivel_escolha: number } | null> {
+    try {
+      const response = await this.request<{
+        success: boolean;
+        data: { id_subclasse: number; id_classe: number; nome_subclasse: string; nivel_escolha: number };
+      }>(`/subclasses/${id_subclasse}`);
+
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao buscar subclasse:', error);
+      return null;
+    }
+  }
+
+  // Antecedentes de personagem (com cache)
+  private backgroundsCache: { id_antecedente: number; nome_antecedente: string; prof_pericias: string; prof_ferramentas_idiomas: string; caracteristica_especial: string; equipamento: string }[] | null = null;
+  
+  async getBackgrounds(): Promise<{ id_antecedente: number; nome_antecedente: string; prof_pericias: string; prof_ferramentas_idiomas: string; caracteristica_especial: string; equipamento: string }[]> {
+    // Retornar cache se disponível
+    if (this.backgroundsCache) {
+      return this.backgroundsCache;
+    }
+    
+    const response = await this.request<{
+      success: boolean;
+      data: { id_antecedente: number; nome_antecedente: string; prof_pericias: string; prof_ferramentas_idiomas: string; caracteristica_especial: string; equipamento: string }[];
+      count: number;
+    }>('/backgrounds');
+
+    // Armazenar no cache
+    this.backgroundsCache = response.data;
+    return response.data;
+  }
+
+  // Buscar antecedente específico
+  async getBackground(id_antecedente: number): Promise<{ id_antecedente: number; nome_antecedente: string; prof_pericias: string; prof_ferramentas_idiomas: string; caracteristica_especial: string; equipamento: string } | null> {
+    try {
+      const response = await this.request<{
+        success: boolean;
+        data: { id_antecedente: number; nome_antecedente: string; prof_pericias: string; prof_ferramentas_idiomas: string; caracteristica_especial: string; equipamento: string };
+      }>(`/backgrounds/${id_antecedente}`);
+
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao buscar antecedente:', error);
+      return null;
+    }
   }
 }
 

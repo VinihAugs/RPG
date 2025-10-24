@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Characters from "./pages/Characters";
 import CharacterSheet from "./pages/CharacterSheet";
+import CharacterSkillsSelection from "./components/character/CharacterSkillsSelection";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -22,6 +23,7 @@ const App = () => (
           <Route path="/auth" element={<Auth />} />
           <Route path="/characters" element={<Characters />} />
           <Route path="/character/:id" element={<CharacterSheet />} />
+          <Route path="/character/skills" element={<CharacterSkillsSelection />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

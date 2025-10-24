@@ -69,31 +69,7 @@ const CharacterSheet = () => {
   }
 
   if (id === "new" || !character) {
-    return (
-      <div className="min-h-screen bg-background p-8">
-        <div className="max-w-7xl mx-auto">
-          <Button 
-            variant="outline" 
-            onClick={() => navigate("/characters")}
-            className="mb-6"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Voltar
-          </Button>
-          
-          <div className="mb-6">
-            <h1 className="text-3xl font-bold bg-gradient-mystical bg-clip-text text-transparent mb-2">
-              Criar Novo Personagem
-            </h1>
-            <p className="text-muted-foreground">
-              Preencha os dados básicos para criar sua ficha de D&D 5e
-            </p>
-          </div>
-
-          <CharacterCreationForm />
-        </div>
-      </div>
-    );
+    return <CharacterCreationForm />;
   }
 
   return (

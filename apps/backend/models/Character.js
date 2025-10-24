@@ -17,7 +17,10 @@ const characterSchema = new mongoose.Schema({
     required: [true, 'Raça é obrigatória'],
     enum: [
       'Humano', 'Elfo', 'Anão', 'Halfling', 'Draconato', 
-      'Gnomo', 'Meio-Elfo', 'Meio-Orc', 'Tiefling'
+      'Gnomo', 'Meio-Elfo', 'Meio-Orc', 'Tiefling',
+      'Anão da Colina', 'Anão da Montanha', 'Elfo Alto', 'Elfo da Floresta',
+      'Elfo Negro', 'Halfling Pés-Ligeiros', 'Halfling Robusto',
+      'Gnomo da Floresta', 'Gnomo das Rochas', 'Meio-Elfo', 'Meio-Orc'
     ]
   },
   class: {
@@ -28,6 +31,19 @@ const characterSchema = new mongoose.Schema({
       'Monge', 'Paladino', 'Patrulheiro', 'Ladino', 'Feiticeiro',
       'Bruxo', 'Mago'
     ]
+  },
+  subclass: {
+    type: String,
+    default: null
+  },
+  gender: {
+    type: String,
+    required: [true, 'Gênero é obrigatório'],
+    enum: ['Masculino', 'Feminino']
+  },
+  background: {
+    type: String,
+    required: [true, 'Antecedente é obrigatório']
   },
   level: {
     type: Number,
@@ -46,42 +62,42 @@ const characterSchema = new mongoose.Schema({
     strength: {
       type: Number,
       required: true,
-      min: [1, 'Força mínima é 1'],
+      min: [8, 'Força mínima é 8'],
       max: [30, 'Força máxima é 30'],
       default: 10
     },
     dexterity: {
       type: Number,
       required: true,
-      min: [1, 'Destreza mínima é 1'],
+      min: [8, 'Destreza mínima é 8'],
       max: [30, 'Destreza máxima é 30'],
       default: 10
     },
     constitution: {
       type: Number,
       required: true,
-      min: [1, 'Constituição mínima é 1'],
+      min: [8, 'Constituição mínima é 8'],
       max: [30, 'Constituição máxima é 30'],
       default: 10
     },
     intelligence: {
       type: Number,
       required: true,
-      min: [1, 'Inteligência mínima é 1'],
+      min: [8, 'Inteligência mínima é 8'],
       max: [30, 'Inteligência máxima é 30'],
       default: 10
     },
     wisdom: {
       type: Number,
       required: true,
-      min: [1, 'Sabedoria mínima é 1'],
+      min: [8, 'Sabedoria mínima é 8'],
       max: [30, 'Sabedoria máxima é 30'],
       default: 10
     },
     charisma: {
       type: Number,
       required: true,
-      min: [1, 'Carisma mínima é 1'],
+      min: [8, 'Carisma mínima é 8'],
       max: [30, 'Carisma máxima é 30'],
       default: 10
     }
@@ -112,7 +128,11 @@ const characterSchema = new mongoose.Schema({
     type: String,
     default: null
   },
-  background: {
+  avatarData: {
+    type: String, // Base64 da imagem do avatar
+    default: null
+  },
+  backgroundDescription: {
     type: String,
     maxlength: [1000, 'Histórico muito longo']
   },
@@ -140,7 +160,28 @@ const characterSchema = new mongoose.Schema({
   notes: {
     type: String,
     maxlength: [5000, 'Anotações muito longas']
-  }
+  },
+  // Perícias e habilidades
+  skills: [{
+    type: String,
+    enum: [
+      'acrobatics', 'animal_handling', 'arcana', 'athletics', 'deception',
+      'history', 'insight', 'intimidation', 'investigation', 'medicine',
+      'nature', 'perception', 'performance', 'persuasion', 'religion',
+      'sleight_of_hand', 'stealth', 'survival'
+    ]
+  }],
+  savingThrows: [{
+    type: String,
+    enum: ['strength', 'dexterity', 'constitution', 'intelligence', 'wisdom', 'charisma']
+  }],
+  languages: [{
+    type: String,
+    enum: [
+      'Comum', 'Anão', 'Élfico', 'Gigante', 'Gnômico', 'Goblin', 'Halfling', 'Orc',
+      'Abissal', 'Celestial', 'Dracônico', 'Primordial', 'Silvestre', 'Infernal', 'Subcomum'
+    ]
+  }]
 }, {
   timestamps: true,
   toJSON: { virtuals: true },

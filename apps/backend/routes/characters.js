@@ -63,7 +63,10 @@ router.post('/', [
   body('race')
     .isIn([
       'Humano', 'Elfo', 'Anão', 'Halfling', 'Draconato', 
-      'Gnomo', 'Meio-Elfo', 'Meio-Orc', 'Tiefling'
+      'Gnomo', 'Meio-Elfo', 'Meio-Orc', 'Tiefling',
+      'Anão da Colina', 'Anão da Montanha', 'Elfo Alto', 'Elfo da Floresta',
+      'Elfo Negro', 'Halfling Pés-Ligeiros', 'Halfling Robusto',
+      'Gnomo da Floresta', 'Gnomo das Rochas', 'Meio-Elfo', 'Meio-Orc'
     ])
     .withMessage('Raça inválida'),
   body('class')
@@ -100,12 +103,23 @@ router.post('/', [
   body('attributes.charisma')
     .optional()
     .isInt({ min: 1, max: 30 })
-    .withMessage('Carisma deve ser entre 1 e 30')
+    .withMessage('Carisma deve ser entre 1 e 30'),
+  body('gender')
+    .isIn(['Masculino', 'Feminino'])
+    .withMessage('Gênero deve ser Masculino ou Feminino'),
+  body('background')
+    .notEmpty()
+    .withMessage('Antecedente é obrigatório')
 ], async (req, res) => {
   try {
+    console.log('=== INÍCIO DA CRIAÇÃO DE PERSONAGEM ===');
+    console.log('User ID:', req.user?._id);
+    console.log('Body recebido:', JSON.stringify(req.body, null, 2));
+    
     // Verificar erros de validação
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
+      console.log('Erros de validação:', errors.array());
       return res.status(400).json({
         message: 'Dados inválidos',
         errors: errors.array()
@@ -117,6 +131,9 @@ router.post('/', [
       name: req.body.name,
       race: req.body.race,
       class: req.body.class,
+      subclass: req.body.subclass || null,
+      gender: req.body.gender,
+      background: req.body.background,
       level: req.body.level || 1,
       experience: req.body.experience || 0,
       attributes: {
@@ -127,22 +144,53 @@ router.post('/', [
         wisdom: req.body.attributes?.wisdom || 10,
         charisma: req.body.attributes?.charisma || 10
       },
+      combat: req.body.combat || {
+        maxHp: 10,
+        currentHp: 10,
+        armorClass: 10
+      },
       avatarUrl: req.body.avatarUrl || null,
-      background: req.body.background || '',
-      alignment: req.body.alignment || null
+      avatarData: req.body.avatarData || null,
+      backgroundDescription: req.body.backgroundDescription || '',
+      alignment: req.body.alignment || null,
+      skills: req.body.skills || [],
+      savingThrows: req.body.savingThrows || [],
+      languages: req.body.languages || []
     };
 
+    console.log('Dados do personagem preparados:', JSON.stringify(characterData, null, 2));
+    
+    // Verificar se o modelo Character está disponível
+    if (!Character) {
+      throw new Error('Modelo Character não está disponível');
+    }
+    
     const character = new Character(characterData);
+    console.log('Personagem criado, tentando salvar...');
+    
+    // Verificar se há erros de validação do Mongoose
+    const validationError = character.validateSync();
+    if (validationError) {
+      console.error('Erro de validação do Mongoose:', validationError);
+      throw validationError;
+    }
+    
     await character.save();
+    console.log('Personagem salvo com sucesso!');
 
     res.status(201).json({
       message: 'Personagem criado com sucesso',
       character
     });
   } catch (error) {
-    console.error('Erro ao criar personagem:', error);
+    console.error('=== ERRO AO CRIAR PERSONAGEM ===');
+    console.error('Erro completo:', error);
+    console.error('Stack trace:', error.stack);
+    console.error('Mensagem:', error.message);
+    
     res.status(500).json({
-      message: 'Erro interno do servidor'
+      message: 'Erro interno do servidor',
+      error: process.env.NODE_ENV === 'development' ? error.message : 'Algo deu errado'
     });
   }
 });

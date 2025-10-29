@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { getTestConnection } = require('../db/connections');
 const bcrypt = require('bcryptjs');
 
 const userSchema = new mongoose.Schema({
@@ -84,4 +85,5 @@ userSchema.methods.toJSON = function() {
 userSchema.index({ email: 1 });
 userSchema.index({ createdAt: -1 });
 
-module.exports = mongoose.model('User', userSchema);
+const testConn = getTestConnection();
+module.exports = testConn.model('User', userSchema);

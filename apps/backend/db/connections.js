@@ -11,9 +11,12 @@ const mongoose = require('mongoose');
 
 let equipsConnCached = null;
 let personConnCached = null;
+let lifeConnCached = null;
+let progressConnCached = null;
+let subclassConnCached = null;
+let testConnCached = null;
 
 function getPrimaryConnection() {
-  // Usa a conexão padrão criada no server.js (mongoose.connect)
   return mongoose.connection;
 }
 
@@ -43,10 +46,66 @@ function getPersonConnection() {
   return personConnCached;
 }
 
+function getLifeConnection() {
+  if (lifeConnCached) return lifeConnCached;
+  const primary = getPrimaryConnection();
+  if (process.env.MONGODB_URI_LIFE) {
+    lifeConnCached = mongoose.createConnection(process.env.MONGODB_URI_LIFE);
+  } else if (primary && primary.readyState) {
+    lifeConnCached = primary.useDb('life', { useCache: true });
+  } else {
+    lifeConnCached = mongoose;
+  }
+  return lifeConnCached;
+}
+
+function getProgressConnection() {
+  if (progressConnCached) return progressConnCached;
+  const primary = getPrimaryConnection();
+  if (process.env.MONGODB_URI_PROGRESS) {
+    progressConnCached = mongoose.createConnection(process.env.MONGODB_URI_PROGRESS);
+  } else if (primary && primary.readyState) {
+    progressConnCached = primary.useDb('progress', { useCache: true });
+  } else {
+    progressConnCached = mongoose;
+  }
+  return progressConnCached;
+}
+
+function getSubclassConnection() {
+  if (subclassConnCached) return subclassConnCached;
+  const primary = getPrimaryConnection();
+  if (process.env.MONGODB_URI_SUBCLASS) {
+    subclassConnCached = mongoose.createConnection(process.env.MONGODB_URI_SUBCLASS);
+  } else if (primary && primary.readyState) {
+    subclassConnCached = primary.useDb('subclass', { useCache: true });
+  } else {
+    subclassConnCached = mongoose;
+  }
+  return subclassConnCached;
+}
+
+function getTestConnection() {
+  if (testConnCached) return testConnCached;
+  const primary = getPrimaryConnection();
+  if (process.env.MONGODB_URI_TEST) {
+    testConnCached = mongoose.createConnection(process.env.MONGODB_URI_TEST);
+  } else if (primary && primary.readyState) {
+    testConnCached = primary.useDb('test', { useCache: true });
+  } else {
+    testConnCached = mongoose;
+  }
+  return testConnCached;
+}
+
 module.exports = {
   getPrimaryConnection,
   getEquipsConnection,
   getPersonConnection,
+  getLifeConnection,
+  getProgressConnection,
+  getSubclassConnection,
+  getTestConnection,
 };
 
 

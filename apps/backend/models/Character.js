@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { getTestConnection } = require('../db/connections');
 
 const characterSchema = new mongoose.Schema({
   userId: {
@@ -294,4 +295,5 @@ characterSchema.index({ userId: 1 });
 characterSchema.index({ name: 1 });
 characterSchema.index({ createdAt: -1 });
 
-module.exports = mongoose.model('Character', characterSchema);
+const testConn = getTestConnection();
+module.exports = testConn.model('Character', characterSchema);

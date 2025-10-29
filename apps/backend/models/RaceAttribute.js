@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { getPersonConnection } = require('../db/connections');
 
 const raceAttributeSchema = new mongoose.Schema({
   id_raca: {
@@ -23,12 +24,12 @@ const raceAttributeSchema = new mongoose.Schema({
   }
 }, {
   timestamps: false,
-  collection: 'race_attributes',
-  dbName: 'person'
+  collection: 'race_attributes'
 });
 
 // Índices para busca rápida e relacionamentos
 raceAttributeSchema.index({ id_raca: 1 });
 raceAttributeSchema.index({ aumento_atributo: 1 });
 
-module.exports = mongoose.model('RaceAttribute', raceAttributeSchema, 'race_attributes');
+const personConn = getPersonConnection();
+module.exports = personConn.model('RaceAttribute', raceAttributeSchema, 'race_attributes');

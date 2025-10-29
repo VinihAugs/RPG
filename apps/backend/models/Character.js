@@ -144,8 +144,61 @@ const characterSchema = new mongoose.Schema({
       'Leal e Mau', 'Neutro e Mau', 'Caótico e Mau'
     ]
   },
-  // Equipamentos e magias (serão expandidos futuramente)
+  // Características físicas
+  age: {
+    type: Number,
+    min: [1, 'Idade mínima é 1'],
+    max: [1000, 'Idade máxima é 1000']
+  },
+  height: {
+    type: String,
+    maxlength: [20, 'Altura muito longa']
+  },
+  weight: {
+    type: String,
+    maxlength: [20, 'Peso muito longo']
+  },
+  eyes: {
+    type: String,
+    maxlength: [50, 'Descrição dos olhos muito longa']
+  },
+  skin: {
+    type: String,
+    maxlength: [50, 'Descrição da pele muito longa']
+  },
+  hair: {
+    type: String,
+    maxlength: [50, 'Descrição dos cabelos muito longa']
+  },
+  appearanceUrl: {
+    type: String, // URL da foto de aparência
+    default: null
+  },
+  // Personalidade
+  personalityTraits: {
+    type: String,
+    maxlength: [1000, 'Traços de personalidade muito longos']
+  },
+  ideals: {
+    type: String,
+    maxlength: [1000, 'Ideais muito longos']
+  },
+  bonds: {
+    type: String,
+    maxlength: [1000, 'Ligações muito longas']
+  },
+  flaws: {
+    type: String,
+    maxlength: [1000, 'Defeitos muito longos']
+  },
+  // Equipamentos e itens
   equipment: [{
+    name: String,
+    type: String,
+    description: String,
+    quantity: { type: Number, default: 1 }
+  }],
+  items: [{
     name: String,
     type: String,
     description: String,

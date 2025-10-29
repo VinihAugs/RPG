@@ -15,6 +15,7 @@ const characterIconsRoutes = require('./routes/characterIcons');
 const subclassRoutes = require('./routes/subclasses');
 const classPericRoutes = require('./routes/classPeric');
 const backgroundRoutes = require('./routes/backgrounds');
+const equipmentRoutes = require('./routes/equipments');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -22,10 +23,10 @@ const PORT = process.env.PORT || 3001;
 // Security middleware
 app.use(helmet());
 
-// Rate limiting
+// Rate limiting - mais permissivo para desenvolvimento
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
+  max: process.env.NODE_ENV === 'development' ? 1000 : 100, // mais requisições em desenvolvimento
   message: 'Muitas tentativas, tente novamente em 15 minutos'
 });
 app.use(limiter);
@@ -71,6 +72,7 @@ app.use('/api/character-icons', characterIconsRoutes);
 app.use('/api/subclasses', subclassRoutes);
 app.use('/api/class-peric', classPericRoutes);
 app.use('/api/backgrounds', backgroundRoutes);
+app.use('/api/equipments', equipmentRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

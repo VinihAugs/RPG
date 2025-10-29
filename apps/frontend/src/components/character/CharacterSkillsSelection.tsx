@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui
 import { Checkbox } from "../ui/checkbox";
 import { Label } from "../ui/label";
 import { useToast } from "../../hooks/use-toast";
+import { useCharacterCache } from "../../hooks/useCharacterCache";
 import { Loader2, Sparkles } from "lucide-react";
 import creationBg from "../../assets/character-creation-bg.jpg";
 
@@ -36,9 +37,24 @@ const CharacterSkillsSelection = () => {
 
   const characterData = location.state as CharacterData;
 
+  // Hook para cache de dados
+  const { saveCharacterDataToCache, loadCharacterDataFromCache } = useCharacterCache();
+
+  // Carregar dados do cache se não houver dados no state
+  useEffect(() => {
+    if (!characterData) {
+      const cachedData = loadCharacterDataFromCache();
+      if (cachedData) {
+        // Redirecionar para a página de details com dados do cache
+        navigate("/character/details", { state: cachedData, replace: true });
+      } else {
+        navigate("/character/new");
+      }
+    }
+  }, [characterData, navigate]);
+
   if (!characterData) {
-    navigate("/character/new");
-    return null;
+    return null; // Mostrar loading enquanto verifica cache
   }
 
   const [selectedSavingThrows, setSelectedSavingThrows] = useState<string[]>([]);
@@ -52,6 +68,14 @@ const CharacterSkillsSelection = () => {
   const [availableLanguages, setAvailableLanguages] = useState<string[]>([]);
   const [maxLanguagesToSelect, setMaxLanguagesToSelect] = useState<number>(0);
   const [autoLanguages, setAutoLanguages] = useState<string[]>([]);
+
+  // Extrai contagens do padrão "X extra" em textos de idioma
+  const getExtraCountFromTexts = (texts: string[]): number => {
+    return texts.reduce((sum, txt) => {
+      const match = txt?.toLowerCase().match(/(\d+)\s*extra/);
+      return sum + (match ? parseInt(match[1]) : 0);
+    }, 0);
+  };
 
   useEffect(() => {
     const loadClassProficiencies = async () => {
@@ -145,11 +169,19 @@ const CharacterSkillsSelection = () => {
                 console.log('Escolha de idiomas da classe adicionada:', parseInt(quantityMatch[1]));
               }
             } else if (validClassLanguages.length > 0) {
-              // Lista fixa de idiomas (apenas se houver idiomas válidos)
-              allAutoLanguages.push(...validClassLanguages);
-              console.log('Idiomas automáticos da classe adicionados:', validClassLanguages);
+              // Lista fixa de idiomas (apenas nomes válidos da lista de idiomas)
+              const validNamesOnly = validClassLanguages.filter(lang => languages.includes(lang));
+              allAutoLanguages.push(...validNamesOnly);
+              console.log('Idiomas automáticos da classe adicionados:', validNamesOnly);
             } else {
               console.log('Classe não tem idiomas válidos (apenas "Nenhuma")');
+            }
+
+            // Adicionar extras ("x extra") se presentes
+            const extraFromClass = getExtraCountFromTexts(validClassLanguages);
+            if (extraFromClass > 0) {
+              maxLanguageChoices += extraFromClass;
+              console.log('Extras de idiomas da classe adicionados:', extraFromClass);
             }
           } else {
             console.log('Classe não tem prof_idioma_classe');
@@ -190,11 +222,19 @@ const CharacterSkillsSelection = () => {
                 console.log('Escolha de idiomas da raça adicionada:', parseInt(quantityMatch[1]));
               }
             } else if (validRaceLanguages.length > 0) {
-              // Lista fixa de idiomas (apenas se houver idiomas válidos)
-              allAutoLanguages.push(...validRaceLanguages);
-              console.log('Idiomas automáticos da raça adicionados:', validRaceLanguages);
+              // Lista fixa de idiomas (apenas nomes válidos da lista de idiomas)
+              const validNamesOnly = validRaceLanguages.filter(lang => languages.includes(lang));
+              allAutoLanguages.push(...validNamesOnly);
+              console.log('Idiomas automáticos da raça adicionados:', validNamesOnly);
             } else {
               console.log('Raça não tem idiomas válidos (apenas "Nenhuma")');
+            }
+
+            // Adicionar extras ("x extra") se presentes
+            const extraFromRace = getExtraCountFromTexts(validRaceLanguages);
+            if (extraFromRace > 0) {
+              maxLanguageChoices += extraFromRace;
+              console.log('Extras de idiomas da raça adicionados:', extraFromRace);
             }
           } else {
             console.log('Raça não tem idiomas definidos');
@@ -231,11 +271,19 @@ const CharacterSkillsSelection = () => {
               console.log('Escolha de idiomas do antecedente adicionada:', parseInt(quantityMatch[1]));
             }
           } else if (backgroundLanguages.length > 0) {
-            // Lista fixa de idiomas (apenas se houver idiomas válidos)
-            allAutoLanguages.push(...backgroundLanguages);
-            console.log('Idiomas automáticos do antecedente adicionados:', backgroundLanguages);
+            // Lista fixa de idiomas (apenas nomes válidos da lista de idiomas)
+            const validNamesOnly = backgroundLanguages.filter(lang => languages.includes(lang));
+            allAutoLanguages.push(...validNamesOnly);
+            console.log('Idiomas automáticos do antecedente adicionados:', validNamesOnly);
           } else {
             console.log('Antecedente não tem idiomas válidos (apenas "Nenhuma" ou ferramentas)');
+          }
+
+          // Adicionar extras ("x extra") se presentes
+          const extraFromBackground = getExtraCountFromTexts(backgroundLanguages);
+          if (extraFromBackground > 0) {
+            maxLanguageChoices += extraFromBackground;
+            console.log('Extras de idiomas do antecedente adicionados:', extraFromBackground);
           }
         } else {
           console.log('Antecedente não tem prof_ferramentas_idiomas');
@@ -522,99 +570,39 @@ const CharacterSkillsSelection = () => {
     });
   };
 
-  const handleCreateCharacter = async () => {
-    setLoading(true);
-
-    try {
-      const userSelectedSkills = selectedSkills.filter(skill => !backgroundSkills.includes(skill));
-      const userSelectedLanguages = selectedLanguages.filter(lang => !autoLanguages.includes(lang));
-      
-      if (maxSkillsToSelect > 0 && userSelectedSkills.length !== maxSkillsToSelect) {
-        toast({
-          variant: "destructive",
-          title: "Seleção de perícias incompleta",
-          description: `Você deve selecionar exatamente ${maxSkillsToSelect} perícia${maxSkillsToSelect > 1 ? 's' : ''} além das perícias do seu antecedente.`,
-        });
-        setLoading(false);
-        return;
-      }
-
-      if (maxLanguagesToSelect > 0 && userSelectedLanguages.length !== maxLanguagesToSelect) {
-        toast({
-          variant: "destructive",
-          title: "Seleção de idiomas incompleta",
-          description: `Você deve selecionar exatamente ${maxLanguagesToSelect} idioma${maxLanguagesToSelect > 1 ? 's' : ''} além dos idiomas automáticos.`,
-        });
-        setLoading(false);
-        return;
-      }
-
-      const hp = calculateHP();
-      const ac = calculateAC();
-
-      // Converter imagem do avatar para base64 se existir
-      let avatarData = null;
-      if (characterData.avatarUrl) {
-        try {
-          avatarData = await convertImageToBase64(characterData.avatarUrl);
-        } catch (error) {
-          console.error('Erro ao converter avatar:', error);
-          toast({
-            variant: "destructive",
-            title: "Erro no avatar",
-            description: "Não foi possível processar a imagem do avatar. Continuando sem avatar.",
-          });
-        }
-      }
-
-      const characterDataToSave = {
-        name: characterData.name,
-        race: characterData.race,
-        class: characterData.class,
-        subclass: characterData.subclass,
-        gender: characterData.gender,
-        background: characterData.background,
-        level: characterData.level,
-        attributes: {
-          strength: characterData.strength,
-          dexterity: characterData.dexterity,
-          constitution: characterData.constitution,
-          intelligence: characterData.intelligence,
-          wisdom: characterData.wisdom,
-          charisma: characterData.charisma,
-        },
-        combat: {
-          maxHp: hp,
-          currentHp: hp,
-          armorClass: ac,
-        },
-        experience: 0,
-        avatarUrl: characterData.avatarUrl,
-        avatarData: avatarData,
-        backgroundDescription: "",
-        alignment: "",
-        skills: selectedSkills,
-        savingThrows: selectedSavingThrows,
-        languages: selectedLanguages,
-      };
-
-      const { character } = await api.createCharacter(characterDataToSave);
-
-      toast({
-        title: "Personagem criado!",
-        description: `${characterData.name} foi adicionado à sua coleção.`,
-      });
-
-      navigate(`/character/${character._id}`);
-    } catch (error: any) {
+  const handleNext = () => {
+    const userSelectedSkills = selectedSkills.filter(skill => !backgroundSkills.includes(skill));
+    const userSelectedLanguages = selectedLanguages.filter(lang => !autoLanguages.includes(lang));
+    
+    if (maxSkillsToSelect > 0 && userSelectedSkills.length !== maxSkillsToSelect) {
       toast({
         variant: "destructive",
-        title: "Erro ao criar personagem",
-        description: error.message,
+        title: "Seleção de perícias incompleta",
+        description: `Você deve selecionar exatamente ${maxSkillsToSelect} perícia${maxSkillsToSelect > 1 ? 's' : ''} além das perícias do seu antecedente.`,
       });
-    } finally {
-      setLoading(false);
+      return;
     }
+
+    if (maxLanguagesToSelect > 0 && userSelectedLanguages.length !== maxLanguagesToSelect) {
+      toast({
+        variant: "destructive",
+        title: "Seleção de idiomas incompleta",
+        description: `Você deve selecionar exatamente ${maxLanguagesToSelect} idioma${maxLanguagesToSelect > 1 ? 's' : ''} além dos idiomas automáticos.`,
+      });
+      return;
+    }
+
+    const characterDataWithSkills = {
+      ...characterData,
+      savingThrows: selectedSavingThrows,
+      skills: selectedSkills,
+      languages: selectedLanguages,
+    };
+
+    // Salvar dados no cache antes de navegar
+    saveCharacterDataToCache(characterDataWithSkills);
+
+    navigate("/character/equipment", { state: characterDataWithSkills });
   };
 
   return (
@@ -854,14 +842,13 @@ const CharacterSkillsSelection = () => {
             Voltar
           </Button>
           <Button 
-            onClick={handleCreateCharacter} 
+            onClick={handleNext} 
             disabled={loading || 
               (maxSkillsToSelect > 0 && selectedSkills.filter(skill => !backgroundSkills.includes(skill)).length !== maxSkillsToSelect) ||
               (maxLanguagesToSelect > 0 && selectedLanguages.filter(lang => !autoLanguages.includes(lang)).length !== maxLanguagesToSelect)
             }
           >
-            {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Criar Personagem
+            Próximo
           </Button>
         </div>
       </div>

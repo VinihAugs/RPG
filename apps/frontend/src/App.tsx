@@ -7,6 +7,10 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Characters from "./pages/Characters";
 import CharacterSheet from "./pages/CharacterSheet";
+import CharacterNew from "./pages/CharacterNew";
+import CharacterDetails from "./pages/CharacterDetails";
+import CharacterEquipment from "./pages/CharacterEquipment";
+import CharacterCreationForm from "./components/character/CharacterCreationForm";
 import CharacterSkillsSelection from "./components/character/CharacterSkillsSelection";
 import NotFound from "./pages/NotFound";
 
@@ -23,6 +27,10 @@ const App = () => (
           <Route path="/auth" element={<Auth />} />
           <Route path="/characters" element={<Characters />} />
           <Route path="/character/:id" element={<CharacterSheet />} />
+          <Route path="/character/new" element={<CharacterNew />} />
+          <Route path="/character/creation" element={<CharacterCreationForm />} />
+          <Route path="/character/details" element={<CharacterDetails />} />
+          <Route path="/character/equipment" element={<CharacterEquipment />} />
           <Route path="/character/skills" element={<CharacterSkillsSelection />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

@@ -18,6 +18,7 @@ import {
 import { calculateHitPoints, HitPointsInfo } from "../../lib/hitPointsUtils";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import { NumberInput } from "../ui/number-input";
 import { Label } from "../ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
@@ -521,7 +522,7 @@ const CharacterCreationForm = () => {
 
     clearCache();
 
-    navigate('/character/skills', { state: characterData });
+    navigate('/character/details', { state: characterData });
   };
 
   const displayAvatar = getDisplayAvatar();
@@ -631,16 +632,15 @@ const CharacterCreationForm = () => {
 
                   <div className="space-y-2">
                     <Label htmlFor="level">Nível Inicial *</Label>
-                    <Input
+                    <NumberInput
                       id="level"
-                      type="number"
-                      min="1"
-                      max="20"
+                      min={1}
+                      max={20}
                       value={formData.level}
-                      onChange={(e) => handleInputChange("level", parseInt(e.target.value))}
-                required
-              />
-            </div>
+                      onChange={(value) => handleInputChange("level", value)}
+                      required
+                    />
+                  </div>
 
             <div className="space-y-2">
               <Label htmlFor="race">Raça *</Label>
@@ -946,16 +946,15 @@ const CharacterCreationForm = () => {
                       
                       {/* Método Personalizado - Input livre */}
                       {attributeGenerationMethod === 'personalizado' && (
-                <Input
-                  id={attr.key}
-                  type="number"
-                          min="8"
+                        <NumberInput
+                          id={attr.key}
+                          min={8}
                           max={getAttributeMaxValue(attr.key)}
-                  value={formData[attr.key as keyof typeof formData]}
-                  onChange={(e) => handleInputChange(attr.key, parseInt(e.target.value))}
-                          className="text-center text-lg font-semibold no-number-arrows"
+                          value={formData[attr.key as keyof typeof formData] as number}
+                          onChange={(value) => handleInputChange(attr.key, value)}
+                          className="text-center text-lg font-semibold"
                           disabled={!isBasicInfoComplete()}
-                />
+                        />
                       )}
               </div>
             ))}

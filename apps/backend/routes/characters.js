@@ -155,7 +155,8 @@ router.post('/', [
       alignment: req.body.alignment || null,
       skills: req.body.skills || [],
       savingThrows: req.body.savingThrows || [],
-      languages: req.body.languages || []
+      languages: req.body.languages || [],
+      equipment: req.body.equipment || []
     };
 
     console.log('Dados do personagem preparados:', JSON.stringify(characterData, null, 2));

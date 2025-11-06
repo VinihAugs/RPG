@@ -4,8 +4,6 @@ const BackgroundEquipment = require('../models/BackgroundEquipment');
 const { parseEquipmentOptions, parseBackgroundEquipmentList } = require('../utils/equipmentParser');
 const router = express.Router();
 
-// DEBUG: listar documentos crus de equip_antc (sem filtro)
-// @route GET /api/equipments/background
 router.get('/background', async (_req, res) => {
   try {
     const total = await BackgroundEquipment.countDocuments();
@@ -19,7 +17,6 @@ router.get('/background', async (_req, res) => {
   }
 });
 
-// DEBUG HARD: acesso cru via driver nativo (sem modelos) ao DB 'equips' e collection 'equip_antc'
 router.get('/debug/equip_antc_raw', async (_req, res) => {
   try {
     const { getEquipsConnection } = require('../db/connections');
@@ -35,32 +32,23 @@ router.get('/debug/equip_antc_raw', async (_req, res) => {
   }
 });
 
-// @desc    Obter equipamentos por antecedente
-// @route   GET /api/equipments/background/:id
-// @access  Public
 router.get('/background/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const { name } = req.query;
     console.log(`🔍 Buscando equipamentos do antecedente ID: ${id} ${name ? `(name: ${name})` : ''}`);
     
-    // Verificar se o modelo está funcionando
     console.log('📋 Modelo BackgroundEquipment:', BackgroundEquipment);
     
-    // Buscar dados do antecedente no banco de dados
     let backgroundData = await BackgroundEquipment.findOne({ id_antecedente: parseInt(id) });
     console.log('📊 Dados por ID encontrados no banco:', backgroundData);
 
-    // Fallback por nome quando não encontrar por ID
     if (!backgroundData && name) {
       const searchedName = name.toString().trim();
-      // 1) Tentativa direta (case sensitive)
       backgroundData = await BackgroundEquipment.findOne({ nome_antecedente: searchedName });
-      // 2) Tentativa case-insensitive com regex
       if (!backgroundData) {
         backgroundData = await BackgroundEquipment.findOne({ nome_antecedente: new RegExp(`^${searchedName}$`, 'i') });
       }
-      // 3) Tentativa acento-insensível via normalização em memória
       if (!backgroundData) {
         const all = await BackgroundEquipment.find({});
         const normalize = (s) => s?.toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -72,7 +60,6 @@ router.get('/background/:id', async (req, res) => {
     
     if (!backgroundData) {
       console.log('❌ Antecedente não encontrado');
-      // Tentar buscar todos os antecedentes para debug
       const allBackgrounds = await BackgroundEquipment.find({});
       console.log('📋 Todos os antecedentes no banco:', allBackgrounds);
       return res.status(404).json({
@@ -81,13 +68,12 @@ router.get('/background/:id', async (req, res) => {
       });
     }
 
-    // Processar a lista de itens de equipamento (string separada por vírgulas)
     console.log('📝 Lista de itens:', backgroundData.lista_itens_equipamento);
     const fixed = parseBackgroundEquipmentList(backgroundData.lista_itens_equipamento);
     console.log('⚙️ Itens processados:', fixed);
     
     const data = {
-      choices: [], // Antecedentes não têm escolhas A/B, apenas itens fixos
+      choices: [],
       fixed
     };
     
@@ -106,14 +92,10 @@ router.get('/background/:id', async (req, res) => {
   }
 });
 
-// @desc    Obter equipamentos por classe
-// @route   GET /api/equipments/class/:id
-// @access  Public
 router.get('/class/:id', async (req, res) => {
   try {
     const { id } = req.params;
     
-    // Buscar dados da classe no banco de dados
     const classData = await ClassEquipment.findOne({ id_classe: parseInt(id) });
     
     if (!classData) {
@@ -123,7 +105,6 @@ router.get('/class/:id', async (req, res) => {
       });
     }
 
-    // Processar as opções de equipamento para converter em escolhas A/B
     const { choices, fixed } = parseEquipmentOptions(classData.opcoes_equipamento_inicial);
     
     const data = {
@@ -145,14 +126,10 @@ router.get('/class/:id', async (req, res) => {
   }
 });
 
-// @desc    Obter opções de equipamento específico
-// @route   GET /api/equipments/options/:choiceId
-// @access  Public
 router.get('/options/:choiceId', async (req, res) => {
   try {
     const { choiceId } = req.params;
     
-    // Simular dados de opções específicas
     const optionsData = {
       'tools': [
         { id: 1, name: 'Ferramentas de Alfaiate', description: 'Agulhas, linha, tesoura', type: 'ferramenta' },

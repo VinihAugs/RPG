@@ -3,13 +3,12 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 
-// https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
     hmr: {
-      overlay: false, // Desabilitar overlay de erros para reduzir requisições
+      overlay: false, 
     },
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
@@ -19,6 +18,6 @@ export default defineConfig(({ mode }) => ({
     },
   },
   optimizeDeps: {
-    exclude: ['@supabase/supabase-js'], // Excluir dependências não utilizadas
+    exclude: ['@supabase/supabase-js'], 
   },
 }));

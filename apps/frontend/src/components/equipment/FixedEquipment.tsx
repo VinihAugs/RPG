@@ -30,7 +30,6 @@ const FixedEquipmentComponent = ({
   isDisabled = false,
   hideQuantity = false
 }: FixedEquipmentProps) => {
-  // Equipamentos que não devem ter campo de quantidade (são únicos)
   const uniqueItems = [
     'grimório', 'grimorio', 'livro', 'foco', 'símbolo', 'simbolo', 
     'armadura', 'escudo', 'kit', 'pacote', 'ferramentas'

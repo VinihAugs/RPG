@@ -3,12 +3,8 @@ const mongoose = require('mongoose');
 
 const router = express.Router();
 
-// @route   GET /api/races
-// @desc    Buscar todas as raças
-// @access  Public
 router.get('/', async (req, res) => {
   try {
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const RacesCollection = personDb.collection('races');
     
@@ -29,14 +25,10 @@ router.get('/', async (req, res) => {
   }
 });
 
-// @route   GET /api/races/:id
-// @desc    Buscar uma raça específica por ID
-// @access  Public
 router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
     
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const RacesCollection = personDb.collection('races');
     
@@ -63,14 +55,10 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-// @route   GET /api/races/:id/attributes
-// @desc    Buscar atributos de uma raça específica
-// @access  Public
 router.get('/:id/attributes', async (req, res) => {
   try {
     const { id } = req.params;
     
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const RaceAttributesCollection = personDb.collection('race_attributes');
     
@@ -91,14 +79,10 @@ router.get('/:id/attributes', async (req, res) => {
   }
 });
 
-// @route   GET /api/races/:id/abilities
-// @desc    Buscar habilidades de uma raça específica
-// @access  Public
 router.get('/:id/abilities', async (req, res) => {
   try {
     const { id } = req.params;
     
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const RaceAbilitiesCollection = personDb.collection('race_abilities');
     
@@ -119,14 +103,10 @@ router.get('/:id/abilities', async (req, res) => {
   }
 });
 
-// @route   GET /api/races/:id/complete
-// @desc    Buscar raça completa com atributos e habilidades
-// @access  Public
 router.get('/:id/complete', async (req, res) => {
   try {
     const { id } = req.params;
     
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const RacesCollection = personDb.collection('races');
     const RaceAttributesCollection = personDb.collection('race_attributes');
@@ -147,7 +127,7 @@ router.get('/:id/complete', async (req, res) => {
     const completeRace = {
       ...race,
       attributes,
-      abilities: abilities[0] || {} // Assumindo que há apenas um registro de habilidades por raça
+      abilities: abilities[0] || {}
     };
     
     res.json({

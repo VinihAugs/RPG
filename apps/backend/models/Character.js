@@ -58,7 +58,6 @@ const characterSchema = new mongoose.Schema({
     default: 0,
     min: [0, 'Experiência não pode ser negativa']
   },
-  // Atributos principais
   attributes: {
     strength: {
       type: Number,
@@ -103,7 +102,6 @@ const characterSchema = new mongoose.Schema({
       default: 10
     }
   },
-  // Status de combate
   combat: {
     maxHp: {
       type: Number,
@@ -124,13 +122,12 @@ const characterSchema = new mongoose.Schema({
       default: 10
     }
   },
-  // Informações adicionais
   avatarUrl: {
     type: String,
     default: null
   },
   avatarData: {
-    type: String, // Base64 da imagem do avatar
+    type: String, 
     default: null
   },
   backgroundDescription: {
@@ -145,7 +142,6 @@ const characterSchema = new mongoose.Schema({
       'Leal e Mau', 'Neutro e Mau', 'Caótico e Mau'
     ]
   },
-  // Características físicas
   age: {
     type: Number,
     min: [1, 'Idade mínima é 1'],
@@ -172,10 +168,9 @@ const characterSchema = new mongoose.Schema({
     maxlength: [50, 'Descrição dos cabelos muito longa']
   },
   appearanceUrl: {
-    type: String, // URL da foto de aparência
+      type: String, 
     default: null
   },
-  // Personalidade
   personalityTraits: {
     type: String,
     maxlength: [1000, 'Traços de personalidade muito longos']
@@ -192,7 +187,6 @@ const characterSchema = new mongoose.Schema({
     type: String,
     maxlength: [1000, 'Defeitos muito longos']
   },
-  // Equipamentos e itens
   equipment: [{
     name: String,
     type: String,
@@ -215,7 +209,6 @@ const characterSchema = new mongoose.Schema({
     type: String,
     maxlength: [5000, 'Anotações muito longas']
   },
-  // Perícias e habilidades
   skills: [{
     type: String,
     enum: [
@@ -242,7 +235,6 @@ const characterSchema = new mongoose.Schema({
   toObject: { virtuals: true }
 });
 
-// Virtual para modificar atributos
 characterSchema.virtual('modifiers').get(function() {
   const mods = {};
   Object.keys(this.attributes).forEach(attr => {
@@ -251,14 +243,11 @@ characterSchema.virtual('modifiers').get(function() {
   return mods;
 });
 
-// Virtual para pontos de vida perdidos
 characterSchema.virtual('damageTaken').get(function() {
   return this.combat.maxHp - this.combat.currentHp;
 });
 
-// Middleware para calcular HP e CA automaticamente
 characterSchema.pre('save', function(next) {
-  // Calcular HP baseado na classe e constituição
   const conMod = Math.floor((this.attributes.constitution - 10) / 2);
   const classHp = {
     'Bárbaro': 12,
@@ -278,19 +267,16 @@ characterSchema.pre('save', function(next) {
   const baseHp = classHp[this.class] || 8;
   this.combat.maxHp = baseHp + conMod;
   
-  // Se currentHp não foi definido ou é maior que maxHp, ajustar
   if (!this.combat.currentHp || this.combat.currentHp > this.combat.maxHp) {
     this.combat.currentHp = this.combat.maxHp;
   }
   
-  // Calcular CA base (10 + mod destreza)
   const dexMod = Math.floor((this.attributes.dexterity - 10) / 2);
   this.combat.armorClass = 10 + dexMod;
   
   next();
 });
 
-// Índices para performance
 characterSchema.index({ userId: 1 });
 characterSchema.index({ name: 1 });
 characterSchema.index({ createdAt: -1 });

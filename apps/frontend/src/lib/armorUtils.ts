@@ -1,4 +1,3 @@
-// Utilitários para cálculo de Classe de Armadura (CA)
 
 export interface ArmorRule {
   id_regra: number;
@@ -26,7 +25,6 @@ export interface ArmorCalculationResult {
   canUseShield: boolean;
 }
 
-// Regras de armadura baseadas no CSV
 const ARMOR_RULES: ArmorRule[] = [
   {
     id_regra: 1,
@@ -94,33 +92,29 @@ const ARMOR_RULES: ArmorRule[] = [
   }
 ];
 
-// Função para calcular modificador de atributo
 export function calculateAttributeModifier(attribute: number): number {
   return Math.floor((attribute - 10) / 2);
 }
 
-// Função para determinar qual regra de armadura usar baseada na classe
 export function getArmorRuleForClass(className: string): ArmorRule {
   const classRules: { [key: string]: number } = {
-    "Bárbaro": 2, // Sem Armadura (Bárbaro)
-    "Monge": 3,   // Sem Armadura (Monge)
-    "Feiticeiro": 4, // Sem Armadura (Feiticeiro Dracônico) - assumindo que é dracônico
-    "Mago": 1,    // Sem Armadura (Padrão)
-    "Clérigo": 1, // Sem Armadura (Padrão)
-    "Druida": 1,  // Sem Armadura (Padrão)
-    "Guerreiro": 1, // Sem Armadura (Padrão) - pode usar armadura depois
-    "Ladino": 1,  // Sem Armadura (Padrão)
-    "Bardo": 1,   // Sem Armadura (Padrão)
-    "Paladino": 1, // Sem Armadura (Padrão)
-    "Patrulheiro": 1, // Sem Armadura (Padrão)
-    "Bruxo": 1,   // Sem Armadura (Padrão)
+    "Bárbaro": 2,
+    "Monge": 3,
+    "Feiticeiro": 4,
+    "Mago": 1,
+    "Clérigo": 1,
+    "Druida": 1,
+    "Guerreiro": 1,
+    "Ladino": 1,
+    "Bardo": 1,
+    "Paladino": 1,
+    "Patrulheiro": 1,
+    "Bruxo": 1,
   };
-
-  const ruleId = classRules[className] || 1; // Padrão se não encontrar
+  const ruleId = classRules[className] || 1;
   return ARMOR_RULES.find(rule => rule.id_regra === ruleId) || ARMOR_RULES[0];
 }
 
-// Função principal para calcular CA
 export function calculateArmorClass(
   className: string,
   attributes: CharacterAttributes,
@@ -128,10 +122,9 @@ export function calculateArmorClass(
   hasShield?: boolean
 ): ArmorCalculationResult {
   const rule = getArmorRuleForClass(className);
-  let baseAC = 10; // Padrão
+  let baseAC = 10;
   let attributeBonus = 0;
 
-  // Determinar CA base
   if (rule.formula_base_ca === "10") {
     baseAC = 10;
   } else if (rule.formula_base_ca === "13") {
@@ -140,11 +133,9 @@ export function calculateArmorClass(
     baseAC = armorValue;
   }
 
-  // Calcular bônus de atributo
   if (rule.atributo_bonus === "Destreza") {
     attributeBonus = calculateAttributeModifier(attributes.dexterity);
     
-    // Aplicar limite de bônus de destreza para armadura média
     if (rule.limite_bonus_destreza === "2") {
       attributeBonus = Math.min(attributeBonus, 2);
     }
@@ -156,12 +147,10 @@ export function calculateArmorClass(
                     calculateAttributeModifier(attributes.wisdom);
   }
 
-  // Calcular CA total
   let totalAC = baseAC + attributeBonus;
   
-  // Adicionar bônus de escudo se permitido e equipado
   if (rule.permite_escudo && hasShield) {
-    totalAC += 2; // Escudo padrão +2
+    totalAC += 2;
   }
 
   return {
@@ -173,13 +162,11 @@ export function calculateArmorClass(
   };
 }
 
-// Função simplificada para uso no formulário de criação (sem armadura/escudo)
 export function calculateBaseArmorClass(className: string, attributes: CharacterAttributes): number {
   const result = calculateArmorClass(className, attributes);
   return result.totalAC;
 }
 
-// Função para obter informações sobre a regra de armadura
 export function getArmorRuleInfo(className: string): {
   rule: string;
   description: string;

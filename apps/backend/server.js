@@ -23,8 +23,8 @@ const PORT = process.env.PORT || 3001;
 app.use(helmet());
 
 const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: process.env.NODE_ENV === 'development' ? 1000 : 100, // mais requisições em desenvolvimento
+  windowMs: 15 * 60 * 1000, 
+  max: process.env.NODE_ENV === 'development' ? 1000 : 100, 
   message: 'Muitas tentativas, tente novamente em 15 minutos'
 });
 app.use(limiter);

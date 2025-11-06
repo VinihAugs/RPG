@@ -7,7 +7,6 @@ const { authenticateToken } = require('../middleware/auth');
 
 const router = express.Router();
 
-// Gerar token JWT
 const generateToken = (userId) => {
   return jwt.sign(
     { userId },
@@ -16,9 +15,6 @@ const generateToken = (userId) => {
   );
 };
 
-// @route   POST /api/auth/register
-// @desc    Registrar novo usuário
-// @access  Public
 router.post('/register', [
   body('name')
     .trim()
@@ -33,7 +29,6 @@ router.post('/register', [
     .withMessage('Senha deve ter pelo menos 6 caracteres')
 ], async (req, res) => {
   try {
-    // Verificar erros de validação
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -44,7 +39,6 @@ router.post('/register', [
 
     const { name, email, password } = req.body;
 
-    // Verificar se usuário já existe
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(400).json({
@@ -52,7 +46,6 @@ router.post('/register', [
       });
     }
 
-    // Criar novo usuário
     const user = new User({
       name,
       email,
@@ -61,7 +54,6 @@ router.post('/register', [
 
     await user.save();
 
-    // Gerar token
     const token = generateToken(user._id);
 
     res.status(201).json({
@@ -82,9 +74,6 @@ router.post('/register', [
   }
 });
 
-// @route   POST /api/auth/login
-// @desc    Fazer login
-// @access  Public
 router.post('/login', [
   body('email')
     .isEmail()
@@ -95,7 +84,6 @@ router.post('/login', [
     .withMessage('Senha é obrigatória')
 ], async (req, res) => {
   try {
-    // Verificar erros de validação
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -106,7 +94,6 @@ router.post('/login', [
 
     const { email, password } = req.body;
 
-    // Buscar usuário
     const user = await User.findOne({ email });
     if (!user) {
       return res.status(401).json({
@@ -114,14 +101,12 @@ router.post('/login', [
       });
     }
 
-    // Verificar se conta está ativa
     if (!user.isActive) {
       return res.status(401).json({
         message: 'Conta desativada'
       });
     }
 
-    // Verificar senha
     const isPasswordValid = await user.comparePassword(password);
     if (!isPasswordValid) {
       return res.status(401).json({
@@ -129,11 +114,9 @@ router.post('/login', [
       });
     }
 
-    // Atualizar último login
     user.lastLogin = new Date();
     await user.save();
 
-    // Gerar token
     const token = generateToken(user._id);
 
     res.json({
@@ -155,9 +138,6 @@ router.post('/login', [
   }
 });
 
-// @route   POST /api/auth/google
-// @desc    Login/Registro com Google
-// @access  Public
 router.post('/google', [
   body('credential')
     .notEmpty()
@@ -172,7 +152,6 @@ router.post('/google', [
     .withMessage('Nome deve ter entre 2 e 100 caracteres')
 ], async (req, res) => {
   try {
-    // Verificar erros de validação
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -183,7 +162,6 @@ router.post('/google', [
 
     const { credential, email, name, avatar } = req.body;
 
-    // Verificar o token do Google
     const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
     let payload;
     
@@ -207,11 +185,9 @@ router.post('/google', [
       });
     }
 
-    // Buscar ou criar usuário
     let user = await User.findOne({ email });
     
     if (!user) {
-      // Criar novo usuário
       user = new User({
         name,
         email,
@@ -223,7 +199,6 @@ router.post('/google', [
       
       await user.save();
     } else {
-      // Atualizar último login e avatar se necessário
       user.lastLogin = new Date();
       if (avatar && !user.avatar) {
         user.avatar = avatar;
@@ -234,14 +209,12 @@ router.post('/google', [
       await user.save();
     }
 
-    // Verificar se conta está ativa
     if (!user.isActive) {
       return res.status(401).json({
         message: 'Conta desativada'
       });
     }
 
-    // Gerar token
     const token = generateToken(user._id);
 
     res.json({
@@ -263,9 +236,6 @@ router.post('/google', [
   }
 });
 
-// @route   GET /api/auth/me
-// @desc    Obter dados do usuário logado
-// @access  Private
 router.get('/me', authenticateToken, async (req, res) => {
   try {
     res.json({
@@ -286,9 +256,6 @@ router.get('/me', authenticateToken, async (req, res) => {
   }
 });
 
-// @route   PUT /api/auth/profile
-// @desc    Atualizar perfil do usuário
-// @access  Private
 router.put('/profile', [
   authenticateToken,
   body('name')
@@ -302,7 +269,6 @@ router.put('/profile', [
     .withMessage('Avatar deve ser uma URL válida')
 ], async (req, res) => {
   try {
-    // Verificar erros de validação
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -340,9 +306,6 @@ router.put('/profile', [
   }
 });
 
-// @route   POST /api/auth/change-password
-// @desc    Alterar senha
-// @access  Private
 router.post('/change-password', [
   authenticateToken,
   body('currentPassword')
@@ -353,7 +316,6 @@ router.post('/change-password', [
     .withMessage('Nova senha deve ter pelo menos 6 caracteres')
 ], async (req, res) => {
   try {
-    // Verificar erros de validação
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -364,7 +326,6 @@ router.post('/change-password', [
 
     const { currentPassword, newPassword } = req.body;
 
-    // Buscar usuário com senha
     const user = await User.findById(req.user._id);
     if (!user) {
       return res.status(404).json({
@@ -372,7 +333,6 @@ router.post('/change-password', [
       });
     }
 
-    // Verificar senha atual
     const isCurrentPasswordValid = await user.comparePassword(currentPassword);
     if (!isCurrentPasswordValid) {
       return res.status(400).json({
@@ -380,7 +340,6 @@ router.post('/change-password', [
       });
     }
 
-    // Atualizar senha
     user.password = newPassword;
     await user.save();
 

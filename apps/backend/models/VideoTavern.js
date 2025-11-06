@@ -18,7 +18,6 @@ const videoTavernSchema = new mongoose.Schema({
   collection: 'video_tavern'
 });
 
-// Atualizar updatedAt antes de salvar
 videoTavernSchema.pre('save', function(next) {
   this.updatedAt = Date.now();
   next();

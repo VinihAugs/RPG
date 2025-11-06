@@ -1,11 +1,10 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-// Middleware para verificar token JWT
 const authenticateToken = async (req, res, next) => {
   try {
     const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1]; // Bearer TOKEN
+    const token = authHeader && authHeader.split(' ')[1]; 
 
     if (!token) {
       return res.status(401).json({ 
@@ -13,10 +12,8 @@ const authenticateToken = async (req, res, next) => {
       });
     }
 
-    // Verificar token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     
-    // Buscar usuário no banco
     const user = await User.findById(decoded.userId).select('-password');
     if (!user) {
       return res.status(401).json({ 
@@ -30,7 +27,6 @@ const authenticateToken = async (req, res, next) => {
       });
     }
 
-    // Adicionar usuário ao request
     req.user = user;
     next();
   } catch (error) {
@@ -52,7 +48,6 @@ const authenticateToken = async (req, res, next) => {
   }
 };
 
-// Middleware opcional (não falha se não houver token)
 const optionalAuth = async (req, res, next) => {
   try {
     const authHeader = req.headers['authorization'];
@@ -68,7 +63,6 @@ const optionalAuth = async (req, res, next) => {
     
     next();
   } catch (error) {
-    // Se houver erro, continua sem usuário autenticado
     next();
   }
 };

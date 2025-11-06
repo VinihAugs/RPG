@@ -8,14 +8,12 @@ const main = async () => {
     await mongoose.connect(process.env.MONGODB_URI);
     console.log('✅ Conectado ao MongoDB Atlas!');
 
-    // Verificar se o arquivo de dados existe
     if (!fs.existsSync('./data-export.json')) {
       console.error('❌ Arquivo data-export.json não encontrado!');
       console.log('Execute primeiro: node scripts/migrateToAtlas.js');
       return;
     }
 
-    // Ler dados do arquivo
     const data = JSON.parse(fs.readFileSync('./data-export.json', 'utf8'));
     console.log('📦 Dados carregados do arquivo:');
     console.log(`  - Classes: ${data.classes.length}`);
@@ -23,7 +21,6 @@ const main = async () => {
     console.log(`  - Atributos de raça: ${data.raceAttributes.length}`);
     console.log(`  - Habilidades de raça: ${data.raceAbilities.length}`);
 
-    // Conectar ao banco person no Atlas
     const personDb = mongoose.connection.useDb('person');
     
     console.log('\n🗑️ Limpando dados existentes no Atlas...');
@@ -34,7 +31,6 @@ const main = async () => {
     
     console.log('📊 Importando dados para o Atlas...');
     
-    // Importar dados
     if (data.classes.length > 0) {
       await personDb.collection('class').insertMany(data.classes);
       console.log(`✅ ${data.classes.length} classes importadas!`);
@@ -59,7 +55,6 @@ const main = async () => {
     const collections = await personDb.db.listCollections().toArray();
     console.log('Collections no banco person:', collections.map(c => c.name));
     
-    // Contagem final
     for (const collection of collections) {
       const count = await personDb.collection(collection.name).countDocuments();
       console.log(`  ${collection.name}: ${count} documentos`);

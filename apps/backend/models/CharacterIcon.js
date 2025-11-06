@@ -27,7 +27,6 @@ const characterIconSchema = new mongoose.Schema({
   collection: 'character_icons'
 });
 
-// Índices para busca rápida
 characterIconSchema.index({ id_raca: 1, id_classe: 1, genero: 1 });
 characterIconSchema.index({ imagem_arquivo_placeholder: 1 });
 

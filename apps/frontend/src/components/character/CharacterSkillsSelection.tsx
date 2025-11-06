@@ -37,15 +37,12 @@ const CharacterSkillsSelection = () => {
 
   const characterData = location.state as CharacterData;
 
-  // Hook para cache de dados
   const { saveCharacterDataToCache, loadCharacterDataFromCache } = useCharacterCache();
 
-  // Carregar dados do cache se não houver dados no state
   useEffect(() => {
     if (!characterData) {
       const cachedData = loadCharacterDataFromCache();
       if (cachedData) {
-        // Redirecionar para a página de details com dados do cache
         navigate("/character/details", { state: cachedData, replace: true });
       } else {
         navigate("/character/new");
@@ -54,7 +51,7 @@ const CharacterSkillsSelection = () => {
   }, [characterData, navigate]);
 
   if (!characterData) {
-    return null; // Mostrar loading enquanto verifica cache
+    return null;
   }
 
   const [selectedSavingThrows, setSelectedSavingThrows] = useState<string[]>([]);
@@ -69,7 +66,6 @@ const CharacterSkillsSelection = () => {
   const [maxLanguagesToSelect, setMaxLanguagesToSelect] = useState<number>(0);
   const [autoLanguages, setAutoLanguages] = useState<string[]>([]);
 
-  // Extrai contagens do padrão "X extra" em textos de idioma
   const getExtraCountFromTexts = (texts: string[]): number => {
     return texts.reduce((sum, txt) => {
       const match = txt?.toLowerCase().match(/(\d+)\s*extra/);
@@ -92,7 +88,6 @@ const CharacterSkillsSelection = () => {
         const selectedBackground = backgrounds.find(bg => bg.nome_antecedente === characterData.background);
         const selectedRace = races.find(race => race.raca_subraca === characterData.race);
         
-        // Processar perícias do antecedente primeiro
         let backgroundSkillIds: string[] = [];
         if (selectedBackground?.prof_pericias) {
           const backgroundSkillNames = selectedBackground.prof_pericias
@@ -134,14 +129,12 @@ const CharacterSkillsSelection = () => {
           });
         }
 
-        // Processar idiomas de todas as fontes
         const allAutoLanguages: string[] = [];
         const allLanguageChoices: string[] = [];
         let maxLanguageChoices = 0;
         
         console.log('=== INÍCIO DO PROCESSAMENTO DE IDIOMAS ===');
 
-        // 1. Idiomas da classe (prof_idioma_classe)
         console.log('1. PROCESSANDO IDIOMAS DA CLASSE:', selectedClass?.name_class);
         if (selectedClass) {
           const proficiencies = await api.getClassPeric(selectedClass.id);
@@ -155,13 +148,11 @@ const CharacterSkillsSelection = () => {
             
             console.log('Idiomas da classe extraídos:', classLanguages);
             
-            // Filtrar "Nenhuma" e verificar se é escolha ou lista fixa
             const validClassLanguages = classLanguages.filter(lang => 
               lang.toLowerCase() !== 'nenhuma' && lang.toLowerCase() !== 'none'
             );
             
             if (validClassLanguages.some(lang => lang.toLowerCase().includes('escolha'))) {
-              // É escolha - extrair quantidade se houver
               const choiceText = validClassLanguages.find(lang => lang.toLowerCase().includes('escolha'));
               const quantityMatch = choiceText?.match(/(\d+)/);
               if (quantityMatch) {
@@ -169,7 +160,6 @@ const CharacterSkillsSelection = () => {
                 console.log('Escolha de idiomas da classe adicionada:', parseInt(quantityMatch[1]));
               }
             } else if (validClassLanguages.length > 0) {
-              // Lista fixa de idiomas (apenas nomes válidos da lista de idiomas)
               const validNamesOnly = validClassLanguages.filter(lang => languages.includes(lang));
               allAutoLanguages.push(...validNamesOnly);
               console.log('Idiomas automáticos da classe adicionados:', validNamesOnly);
@@ -177,7 +167,6 @@ const CharacterSkillsSelection = () => {
               console.log('Classe não tem idiomas válidos (apenas "Nenhuma")');
             }
 
-            // Adicionar extras ("x extra") se presentes
             const extraFromClass = getExtraCountFromTexts(validClassLanguages);
             if (extraFromClass > 0) {
               maxLanguageChoices += extraFromClass;
@@ -188,7 +177,6 @@ const CharacterSkillsSelection = () => {
           }
         }
 
-        // 2. Idiomas da raça (race_abilities.idiomas)
         console.log('2. PROCESSANDO IDIOMAS DA RAÇA:', selectedRace?.raca_subraca);
         if (selectedRace) {
           const raceData = await api.getRaceComplete(selectedRace.id);
@@ -208,13 +196,11 @@ const CharacterSkillsSelection = () => {
             
             console.log('Idiomas da raça processados:', raceLanguages);
             
-            // Filtrar "Nenhuma" e verificar se é escolha ou lista fixa
             const validRaceLanguages = raceLanguages.filter(lang => 
               lang.toLowerCase() !== 'nenhuma' && lang.toLowerCase() !== 'none'
             );
             
             if (validRaceLanguages.some(lang => lang.toLowerCase().includes('escolha'))) {
-              // É escolha - extrair quantidade se houver
               const choiceText = validRaceLanguages.find(lang => lang.toLowerCase().includes('escolha'));
               const quantityMatch = choiceText?.match(/(\d+)/);
               if (quantityMatch) {
@@ -222,7 +208,6 @@ const CharacterSkillsSelection = () => {
                 console.log('Escolha de idiomas da raça adicionada:', parseInt(quantityMatch[1]));
               }
             } else if (validRaceLanguages.length > 0) {
-              // Lista fixa de idiomas (apenas nomes válidos da lista de idiomas)
               const validNamesOnly = validRaceLanguages.filter(lang => languages.includes(lang));
               allAutoLanguages.push(...validNamesOnly);
               console.log('Idiomas automáticos da raça adicionados:', validNamesOnly);
@@ -230,7 +215,6 @@ const CharacterSkillsSelection = () => {
               console.log('Raça não tem idiomas válidos (apenas "Nenhuma")');
             }
 
-            // Adicionar extras ("x extra") se presentes
             const extraFromRace = getExtraCountFromTexts(validRaceLanguages);
             if (extraFromRace > 0) {
               maxLanguageChoices += extraFromRace;
@@ -241,7 +225,6 @@ const CharacterSkillsSelection = () => {
           }
         }
 
-        // 3. Idiomas do antecedente (prof_ferramentas_idiomas)
         console.log('3. PROCESSANDO IDIOMAS DO ANTECEDENTE:', selectedBackground?.nome_antecedente);
         if (selectedBackground?.prof_ferramentas_idiomas) {
           console.log('prof_ferramentas_idiomas:', selectedBackground.prof_ferramentas_idiomas);
@@ -253,7 +236,6 @@ const CharacterSkillsSelection = () => {
           
           console.log('Itens do antecedente extraídos:', backgroundToolsLanguages);
           
-          // Filtrar apenas idiomas (não ferramentas) e remover "Nenhuma"
           const backgroundLanguages = backgroundToolsLanguages.filter(item => 
             (languages.includes(item) || item.toLowerCase().includes('idioma')) &&
             item.toLowerCase() !== 'nenhuma' && item.toLowerCase() !== 'none'
@@ -261,9 +243,7 @@ const CharacterSkillsSelection = () => {
           
           console.log('Idiomas filtrados do antecedente:', backgroundLanguages);
           
-          // Verificar se é escolha ou lista fixa
           if (backgroundLanguages.some(lang => lang.toLowerCase().includes('escolha'))) {
-            // É escolha - extrair quantidade se houver
             const choiceText = backgroundLanguages.find(lang => lang.toLowerCase().includes('escolha'));
             const quantityMatch = choiceText?.match(/(\d+)/);
             if (quantityMatch) {
@@ -271,7 +251,6 @@ const CharacterSkillsSelection = () => {
               console.log('Escolha de idiomas do antecedente adicionada:', parseInt(quantityMatch[1]));
             }
           } else if (backgroundLanguages.length > 0) {
-            // Lista fixa de idiomas (apenas nomes válidos da lista de idiomas)
             const validNamesOnly = backgroundLanguages.filter(lang => languages.includes(lang));
             allAutoLanguages.push(...validNamesOnly);
             console.log('Idiomas automáticos do antecedente adicionados:', validNamesOnly);
@@ -279,7 +258,6 @@ const CharacterSkillsSelection = () => {
             console.log('Antecedente não tem idiomas válidos (apenas "Nenhuma" ou ferramentas)');
           }
 
-          // Adicionar extras ("x extra") se presentes
           const extraFromBackground = getExtraCountFromTexts(backgroundLanguages);
           if (extraFromBackground > 0) {
             maxLanguageChoices += extraFromBackground;
@@ -289,7 +267,6 @@ const CharacterSkillsSelection = () => {
           console.log('Antecedente não tem prof_ferramentas_idiomas');
         }
 
-        // Configurar idiomas automáticos e escolhas
         console.log('=== RESUMO FINAL DOS IDIOMAS ===');
         console.log('allAutoLanguages final:', allAutoLanguages);
         console.log('maxLanguageChoices final:', maxLanguageChoices);
@@ -297,8 +274,8 @@ const CharacterSkillsSelection = () => {
         
         setAutoLanguages(allAutoLanguages);
         setMaxLanguagesToSelect(maxLanguageChoices);
-        setSelectedLanguages(allAutoLanguages); // Adicionar idiomas automáticos
-        setAvailableLanguages(languages); // Todas as opções disponíveis
+        setSelectedLanguages(allAutoLanguages);
+        setAvailableLanguages(languages);
         
         console.log('Idiomas processados:', {
           allAutoLanguages,
@@ -478,7 +455,6 @@ const CharacterSkillsSelection = () => {
     maxItems?: number,
     autoItems?: string[]
   ) => {
-    // Verificar se é item automático (perícias do antecedente ou idiomas automáticos)
     const isAutoItem = autoItems?.includes(item);
     
     if (isAutoItem && selectedItems.includes(item)) {
@@ -494,7 +470,6 @@ const CharacterSkillsSelection = () => {
     if (selectedItems.includes(item)) {
       setSelectedItems(selectedItems.filter((i) => i !== item));
     } else {
-      // Para idiomas, considerar apenas os selecionados pelo usuário
       const userSelectedCount = selectedItems.filter(i => !autoItems?.includes(i)).length;
       
       if (maxItems && userSelectedCount >= maxItems) {
@@ -548,7 +523,6 @@ const CharacterSkillsSelection = () => {
           return;
         }
         
-        // Redimensionar para tamanho padrão (128x128)
         canvas.width = 128;
         canvas.height = 128;
         
@@ -598,8 +572,7 @@ const CharacterSkillsSelection = () => {
       skills: selectedSkills,
       languages: selectedLanguages,
     };
-
-    // Salvar dados no cache antes de navegar
+    
     saveCharacterDataToCache(characterDataWithSkills);
 
     navigate("/character/equipment", { state: characterDataWithSkills });

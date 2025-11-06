@@ -9,7 +9,6 @@ const main = async () => {
     await mongoose.connect(process.env.MONGODB_URI);
     console.log('✅ Conectado ao MongoDB Atlas com sucesso!');
 
-    // Testar banco person
     const personDb = mongoose.connection.useDb('person');
     const collections = await personDb.db.listCollections().toArray();
     
@@ -19,7 +18,6 @@ const main = async () => {
       console.log(`  - ${collection.name}: ${count} documentos`);
     }
     
-    // Testar uma query simples
     const classes = await personDb.collection('class').find({}).limit(3).toArray();
     console.log('\n🎲 Exemplo de classes:');
     classes.forEach(cls => {

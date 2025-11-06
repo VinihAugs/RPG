@@ -1,7 +1,5 @@
-// API Client para o backend MongoDB
 const API_BASE_URL = 'http://localhost:3001/api';
 
-// Tipos de dados
 export interface User {
   id: string;
   name: string;
@@ -80,7 +78,6 @@ export interface ApiError {
   }>;
 }
 
-// Classe para gerenciar tokens
 class TokenManager {
   private static TOKEN_KEY = 'rpg_auth_token';
 
@@ -101,7 +98,6 @@ class TokenManager {
   }
 }
 
-// Classe principal da API
 class ApiClient {
   private baseURL: string;
 
@@ -134,7 +130,6 @@ class ApiClient {
     return response.json();
   }
 
-  // Métodos de autenticação
   async register(data: {
     name: string;
     email: string;
@@ -200,7 +195,6 @@ class ApiClient {
     });
   }
 
-  // Métodos de personagens
   async getCharacters(): Promise<{ characters: Character[]; count: number }> {
     return this.request<{ characters: Character[]; count: number }>('/characters');
   }
@@ -273,7 +267,6 @@ class ApiClient {
     });
   }
 
-  // Métodos de usuário
   async getUserStats(): Promise<{
     stats: {
       characterCount: number;
@@ -310,11 +303,9 @@ class ApiClient {
     return response.blob();
   }
 
-  // Classes de personagem (com cache)
   private classesCache: { id: number; name_class: string }[] | null = null;
   
   async getCharacterClasses(): Promise<{ id: number; name_class: string }[]> {
-    // Retornar cache se disponível
     if (this.classesCache) {
       return this.classesCache;
     }
@@ -325,16 +316,13 @@ class ApiClient {
       count: number;
     }>('/classes');
 
-    // Armazenar no cache
     this.classesCache = response.data;
     return response.data;
   }
 
-  // Raças de personagem (com cache)
   private racesCache: { id: number; raca_subraca: string; deslocamento: string; bonus_pv_por_nivel_racial: number }[] | null = null;
   
   async getRaces(): Promise<{ id: number; raca_subraca: string; deslocamento: string; bonus_pv_por_nivel_racial: number }[]> {
-    // Retornar cache se disponível
     if (this.racesCache) {
       return this.racesCache;
     }
@@ -345,12 +333,10 @@ class ApiClient {
       count: number;
     }>('/races');
 
-    // Armazenar no cache
     this.racesCache = response.data;
     return response.data;
   }
 
-  // Buscar raça completa com atributos e habilidades
   async getRaceComplete(id: number): Promise<any> {
     const response = await this.request<{
       success: boolean;
@@ -360,7 +346,6 @@ class ApiClient {
     return response.data;
   }
 
-  // Buscar dados completos de uma classe específica
   async getClassData(className: string): Promise<{ dado_vida: number } | null> {
     try {
       const classes = await this.getCharacterClasses();
@@ -386,7 +371,6 @@ class ApiClient {
     }
   }
 
-  // Buscar dados completos de uma raça específica
   async getRaceData(raceName: string): Promise<{ bonus_pv_por_nivel_racial: number } | null> {
     try {
       const races = await this.getRaces();
@@ -396,7 +380,6 @@ class ApiClient {
         return null;
       }
 
-      // Retornar dados diretamente do cache (já inclui bonus_pv_por_nivel_racial)
       return {
         bonus_pv_por_nivel_racial: selectedRace.bonus_pv_por_nivel_racial
       };
@@ -406,12 +389,10 @@ class ApiClient {
     }
   }
 
-  // Proficiências de classe (com cache)
   private classPericCache: { [key: number]: any } = {};
   
   async getClassPeric(classId: number): Promise<any | null> {
     try {
-      // Retornar cache se disponível
       if (this.classPericCache[classId]) {
         return this.classPericCache[classId];
       }
@@ -425,7 +406,6 @@ class ApiClient {
         return null;
       }
 
-      // Armazenar no cache
       this.classPericCache[classId] = response.data;
       return response.data;
     } catch (error) {
@@ -434,11 +414,9 @@ class ApiClient {
     }
   }
 
-  // Ícones de personagem (com cache)
   private characterIconsCache: { id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string }[] | null = null;
   
   async getCharacterIcons(): Promise<{ id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string }[]> {
-    // Retornar cache se disponível
     if (this.characterIconsCache) {
       return this.characterIconsCache;
     }
@@ -449,12 +427,10 @@ class ApiClient {
       count: number;
     }>('/character-icons');
 
-    // Armazenar no cache
     this.characterIconsCache = response.data;
     return response.data;
   }
 
-  // Buscar ícone específico por raça, classe e gênero
   async getCharacterIcon(id_raca: number, id_classe: number, genero: string): Promise<{ id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string } | null> {
     try {
       const response = await this.request<{
@@ -469,7 +445,6 @@ class ApiClient {
     }
   }
 
-  // Buscar ícones por raça
   async getCharacterIconsByRace(id_raca: number): Promise<{ id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string }[]> {
     const response = await this.request<{
       success: boolean;
@@ -480,7 +455,6 @@ class ApiClient {
     return response.data;
   }
 
-  // Buscar ícones por classe
   async getCharacterIconsByClass(id_classe: number): Promise<{ id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string }[]> {
     const response = await this.request<{
       success: boolean;
@@ -491,7 +465,6 @@ class ApiClient {
     return response.data;
   }
 
-  // Buscar combinações únicas de raça/classe
   async getCharacterIconCombinations(): Promise<{ _id: { id_raca: number; id_classe: number }; generos: string[]; total: number }[]> {
     const response = await this.request<{
       success: boolean;
@@ -502,11 +475,9 @@ class ApiClient {
     return response.data;
   }
 
-  // Subclasses de personagem (com cache)
   private subclassesCache: { id_subclasse: number; id_classe: number; nome_subclasse: string; nivel_escolha: number }[] | null = null;
   
   async getSubclasses(): Promise<{ id_subclasse: number; id_classe: number; nome_subclasse: string; nivel_escolha: number }[]> {
-    // Retornar cache se disponível
     if (this.subclassesCache) {
       return this.subclassesCache;
     }
@@ -517,12 +488,10 @@ class ApiClient {
       count: number;
     }>('/subclasses');
 
-    // Armazenar no cache
     this.subclassesCache = response.data;
     return response.data;
   }
 
-  // Buscar subclasses por classe específica
   async getSubclassesByClass(id_classe: number): Promise<{ id_subclasse: number; id_classe: number; nome_subclasse: string; nivel_escolha: number }[]> {
     const response = await this.request<{
       success: boolean;
@@ -533,7 +502,6 @@ class ApiClient {
     return response.data;
   }
 
-  // Buscar subclasse específica
   async getSubclass(id_subclasse: number): Promise<{ id_subclasse: number; id_classe: number; nome_subclasse: string; nivel_escolha: number } | null> {
     try {
       const response = await this.request<{
@@ -548,11 +516,9 @@ class ApiClient {
     }
   }
 
-  // Antecedentes de personagem (com cache)
   private backgroundsCache: { id_antecedente: number; nome_antecedente: string; prof_pericias: string; prof_ferramentas_idiomas: string; caracteristica_especial: string; equipamento: string }[] | null = null;
   
   async getBackgrounds(): Promise<{ id_antecedente: number; nome_antecedente: string; prof_pericias: string; prof_ferramentas_idiomas: string; caracteristica_especial: string; equipamento: string }[]> {
-    // Retornar cache se disponível
     if (this.backgroundsCache) {
       return this.backgroundsCache;
     }
@@ -563,12 +529,10 @@ class ApiClient {
       count: number;
     }>('/backgrounds');
 
-    // Armazenar no cache
     this.backgroundsCache = response.data;
     return response.data;
   }
 
-  // Buscar antecedente específico
   async getBackground(id_antecedente: number): Promise<{ id_antecedente: number; nome_antecedente: string; prof_pericias: string; prof_ferramentas_idiomas: string; caracteristica_especial: string; equipamento: string } | null> {
     try {
       const response = await this.request<{
@@ -583,7 +547,6 @@ class ApiClient {
     }
   }
 
-  // Equipamentos por antecedente
   async getEquipmentByBackground(id_antecedente: number, name?: string): Promise<{
     choices: Array<{
       id: string;
@@ -633,7 +596,6 @@ class ApiClient {
     }
   }
 
-  // Equipamentos por classe
   async getEquipmentByClass(id_classe: number): Promise<{
     choices: Array<{
       id: string;
@@ -680,7 +642,6 @@ class ApiClient {
     }
   }
 
-  // Opções de equipamento específico
   async getEquipmentOptions(choiceId: string): Promise<Array<{
     id: number;
     name: string;
@@ -705,7 +666,6 @@ class ApiClient {
     }
   }
 
-  // Buscar classes
   async getClasses(): Promise<Array<{
     _id: string;
     id: number;
@@ -729,7 +689,6 @@ class ApiClient {
     }
   }
 
-  // Buscar vídeo da taverna
   async getVideoTavern(): Promise<{ success: boolean; video: string }> {
     try {
       const response = await this.request<{
@@ -743,7 +702,6 @@ class ApiClient {
     }
   }
 
-  // Atualizar vídeo da taverna
   async updateVideoTavern(video: string): Promise<{ success: boolean; message: string; video: string }> {
     try {
       const response = await this.request<{
@@ -762,8 +720,6 @@ class ApiClient {
   }
 }
 
-// Instância singleton da API
 export const api = new ApiClient();
 
-// Exportar TokenManager para uso em outros lugares
 export { TokenManager };

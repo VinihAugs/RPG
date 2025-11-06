@@ -5,34 +5,26 @@ const { authenticateToken } = require('../middleware/auth');
 
 const router = express.Router();
 
-// @route   GET /api/users/stats
-// @desc    Obter estatísticas do usuário
-// @access  Private
 router.get('/stats', authenticateToken, async (req, res) => {
   try {
     const userId = req.user._id;
 
-    // Contar personagens
     const characterCount = await Character.countDocuments({ userId });
 
-    // Buscar personagens com mais detalhes
     const characters = await Character.find({ userId })
       .select('name level class race createdAt')
       .sort({ createdAt: -1 })
       .limit(5);
 
-    // Calcular estatísticas
     const totalLevels = characters.reduce((sum, char) => sum + char.level, 0);
     const averageLevel = characterCount > 0 ? Math.round(totalLevels / characterCount) : 0;
 
-    // Classes mais usadas
     const classStats = await Character.aggregate([
       { $match: { userId } },
       { $group: { _id: '$class', count: { $sum: 1 } } },
       { $sort: { count: -1 } }
     ]);
 
-    // Raças mais usadas
     const raceStats = await Character.aggregate([
       { $match: { userId } },
       { $group: { _id: '$race', count: { $sum: 1 } } },
@@ -57,14 +49,10 @@ router.get('/stats', authenticateToken, async (req, res) => {
   }
 });
 
-// @route   GET /api/users/export
-// @desc    Exportar dados do usuário
-// @access  Private
 router.get('/export', authenticateToken, async (req, res) => {
   try {
     const userId = req.user._id;
-
-    // Buscar todos os dados do usuário
+    
     const user = await User.findById(userId).select('-password');
     const characters = await Character.find({ userId });
 

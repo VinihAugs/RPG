@@ -9,7 +9,6 @@ const main = async () => {
     await mongoose.connect(process.env.MONGODB_URI);
     console.log('✅ Conectado ao MongoDB Atlas!');
 
-    // Caminho para o arquivo CSV
     const csvPath = path.join(__dirname, 'icon_default(Planilha1).csv');
     
     if (!fs.existsSync(csvPath)) {
@@ -24,7 +23,6 @@ const main = async () => {
 
     console.log(`📊 Encontradas ${lines.length} linhas no CSV`);
 
-    // Conectar ao banco person
     const personDb = mongoose.connection.useDb('person');
     const CharacterIconsCollection = personDb.collection('character_icons');
 
@@ -34,7 +32,6 @@ const main = async () => {
     console.log('📊 Processando dados do CSV...');
     const iconsData = [];
 
-    // Pular o cabeçalho (primeira linha)
     for (let i = 1; i < lines.length; i++) {
       const line = lines[i].trim();
       if (!line || line.startsWith(';;;')) continue;
@@ -63,7 +60,6 @@ const main = async () => {
     const count = await CharacterIconsCollection.countDocuments();
     console.log(`Total de ícones no banco: ${count}`);
 
-    // Mostrar alguns exemplos
     const examples = await CharacterIconsCollection.find({}).limit(5).toArray();
     console.log('\n🎲 Exemplos de ícones inseridos:');
     examples.forEach(icon => {

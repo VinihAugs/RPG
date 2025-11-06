@@ -1,10 +1,6 @@
 require('dotenv').config({ path: './config.env' });
 const mongoose = require('mongoose');
 
-// Uso:
-//  node scripts/migrateCharactersUserId.js <OLD_USER_ID> <NEW_USER_ID>
-// ou com variáveis de ambiente:
-//  OLD_USER_ID=... NEW_USER_ID=... node scripts/migrateCharactersUserId.js
 
 async function main() {
   const oldId = process.env.OLD_USER_ID || process.argv[2];
@@ -26,7 +22,6 @@ async function main() {
     });
     console.log('✅ Conectado!');
 
-    // database lógico "test"
     const testDb = mongoose.connection.useDb('test');
     const characters = testDb.collection('characters');
 

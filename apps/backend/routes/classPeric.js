@@ -3,12 +3,8 @@ const mongoose = require('mongoose');
 
 const router = express.Router();
 
-// @route   GET /api/class-peric
-// @desc    Buscar todas as proficiências de classe
-// @access  Public
 router.get('/', async (req, res) => {
   try {
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const ClassPericCollection = personDb.collection('class_peric');
     
@@ -29,14 +25,10 @@ router.get('/', async (req, res) => {
   }
 });
 
-// @route   GET /api/class-peric/:id_classe
-// @desc    Buscar proficiências de uma classe específica
-// @access  Public
 router.get('/:id_classe', async (req, res) => {
   try {
     const { id_classe } = req.params;
     
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const ClassPericCollection = personDb.collection('class_peric');
     

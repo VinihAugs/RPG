@@ -29,7 +29,6 @@ const CharacterSheet = () => {
   const [hpValue, setHpValue] = useState("");
   const [movementSpeed, setMovementSpeed] = useState<string>("9 metros");
   
-  // Determina a seção ativa baseada na rota
   const getActiveSection = () => {
     const path = location.pathname;
     if (path.includes('/equipment')) return 'equipment';
@@ -40,7 +39,6 @@ const CharacterSheet = () => {
   
   const activeSection = getActiveSection();
 
-  // Redireciona seções não desenvolvidas para a página de desenvolvimento
   useEffect(() => {
     if (activeSection === 'equipment' || activeSection === 'spells' || activeSection === 'grimoire') {
       navigate('/under-development');
@@ -60,11 +58,9 @@ const CharacterSheet = () => {
       const response = await api.getCharacter(id!);
       setCharacter(response.character);
       
-      // Buscar deslocamento da raça
       try {
         const races = await api.getRaces();
         const raceData = races.find(r => {
-          // Normalizar o nome da raça para comparação
           const normalizedRaceName = r.raca_subraca.replace(/\s*\([^)]*\)\s*/g, '').trim();
           return normalizedRaceName === response.character.race || r.raca_subraca === response.character.race;
         });
@@ -90,7 +86,6 @@ const CharacterSheet = () => {
     if (!character) return;
     
     try {
-      // Atualizar HP usando o endpoint de update
       await api.updateCharacter(character._id, {
         combat: {
           ...character.combat,
@@ -164,7 +159,6 @@ const CharacterSheet = () => {
     return Math.floor((level - 1) / 4) + 2;
   };
 
-  // Mapeamento de IDs de perícias para nomes em português
   const skillIdToName: { [key: string]: string } = {
     'acrobatics': 'Acrobacia',
     'animal_handling': 'Lidar com Animais',
@@ -272,7 +266,6 @@ const CharacterSheet = () => {
 
   return (
     <div className="min-h-screen bg-background relative">
-      {/* Background Image */}
       <div 
         className="fixed inset-0 z-0 opacity-20"
         style={{
@@ -283,9 +276,7 @@ const CharacterSheet = () => {
         }}
       />
 
-      {/* Content */}
       <div className="relative z-10">
-        {/* Sidebar Menu */}
         <SidebarMenu
           characterName={character.name}
           characterId={character._id}
@@ -301,12 +292,9 @@ const CharacterSheet = () => {
           </div>
         )}
 
-          {/* Home Section - Only show when activeSection is "home" */}
           {activeSection === "home" && (
             <>
-          {/* Character Overview */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-            {/* Character Image */}
             <Card className="lg:col-span-1">
               <CardContent className="p-6">
                 <div className="aspect-square rounded-lg overflow-hidden bg-muted mb-4">
@@ -334,7 +322,6 @@ const CharacterSheet = () => {
                       size="sm"
                       className="h-6 w-6 p-0"
                       onClick={() => {
-                        // Funcionalidade de upgrade será implementada depois
                         toast({
                           title: "Upgrade",
                           description: "Funcionalidade de upgrade em desenvolvimento",
@@ -349,7 +336,6 @@ const CharacterSheet = () => {
                       size="sm"
                       className="h-6 w-6 p-0"
                       onClick={() => {
-                        // Funcionalidade de informação será implementada depois
                         toast({
                           title: "Informações",
                           description: "Funcionalidade de informações em desenvolvimento",

@@ -21,12 +21,10 @@ const SkillDiceRoller = ({ skillName, modifier, onRollComplete }: SkillDiceRolle
     setDiceValue(null);
     setTotal(null);
 
-    // Animação de rolagem
     const rollInterval = setInterval(() => {
       setDiceValue(Math.floor(Math.random() * 20) + 1);
     }, 100);
 
-    // Parar após 1 segundo e mostrar resultado final
     setTimeout(() => {
       clearInterval(rollInterval);
       const finalRoll = Math.floor(Math.random() * 20) + 1;
@@ -41,7 +39,6 @@ const SkillDiceRoller = ({ skillName, modifier, onRollComplete }: SkillDiceRolle
         onRollComplete(finalTotal);
       }
 
-      // Esconder resultado após 5 segundos
       setTimeout(() => {
         setShowResult(false);
       }, 5000);

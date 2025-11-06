@@ -2,7 +2,6 @@ const mongoose = require('mongoose');
 const ClassEquipment = require('../models/ClassEquipment');
 require('dotenv').config({ path: './config.env' });
 
-// Dados do CSV para popular o banco
 const classEquipmentData = [
   {
     id_classe: 1,
@@ -68,7 +67,6 @@ const classEquipmentData = [
 
 async function checkAndPopulate() {
   try {
-    // Conectar ao MongoDB
     await mongoose.connect(process.env.MONGODB_URI, {
       useNewUrlParser: true,
       useUnifiedTopology: true,
@@ -76,21 +74,18 @@ async function checkAndPopulate() {
     
     console.log('✅ Conectado ao MongoDB');
 
-    // Verificar se já existem dados
     const existingCount = await ClassEquipment.countDocuments();
     console.log(`📊 Documentos existentes na coleção equip_class: ${existingCount}`);
 
     if (existingCount === 0) {
       console.log('📝 Populando banco de dados com dados das classes...');
       
-      // Inserir dados
       await ClassEquipment.insertMany(classEquipmentData);
       console.log('✅ Dados inseridos com sucesso!');
     } else {
       console.log('ℹ️  Dados já existem no banco de dados');
     }
 
-    // Verificar dados específicos
     const mago = await ClassEquipment.findOne({ id_classe: 2 });
     if (mago) {
       console.log('🧙‍♂️ Dados do Mago encontrados:');

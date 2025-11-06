@@ -4,7 +4,6 @@ import { Button } from "../components/ui/button";
 import { ArrowLeft, Volume2, VolumeX } from "lucide-react";
 import { api } from "../lib/api";
 
-// Caminho do vídeo - fallback usando o vídeo no YouTube
 const defaultVideoUrl = "https://youtu.be/Qg333ef7fJ4";
 
 const isYouTubeUrl = (url: string) => /(?:youtube\.com|youtu\.be)/i.test(url);
@@ -53,19 +52,16 @@ const Tavern = () => {
   );
 
   useEffect(() => {
-    // Carregar vídeo do banco ou usar o arquivo local
     const loadVideo = async () => {
       try {
         const response = await api.getVideoTavern();
         if (response.success && response.video) {
           setVideoUrl(response.video);
         } else {
-          // Se não houver vídeo no banco, usar o arquivo local
           setVideoUrl(defaultVideoUrl);
         }
       } catch (error) {
         console.error('Erro ao carregar vídeo:', error);
-        // Em caso de erro, usar o arquivo local
         setVideoUrl(defaultVideoUrl);
       } finally {
         setLoading(false);
@@ -76,7 +72,6 @@ const Tavern = () => {
   }, []);
 
   useEffect(() => {
-    // Quando o vídeo carregar, reproduzir automaticamente
     if (isYouTube || loading) {
       return;
     }
@@ -114,7 +109,6 @@ const Tavern = () => {
   };
 
   const handleGoHome = () => {
-    // Navegar para a página de personagens ou home
     navigate("/characters");
   };
 
@@ -128,7 +122,6 @@ const Tavern = () => {
 
   return (
     <div className="fixed inset-0 w-full h-full bg-black overflow-hidden">
-      {/* Vídeo em fullscreen */}
       {isYouTube ? (
         <iframe
           src={youTubeEmbedUrl}
@@ -150,7 +143,6 @@ const Tavern = () => {
         />
       )}
 
-      {/* Botão Voltar para Home */}
       <div className="absolute top-4 left-4 z-50">
         <Button
           onClick={handleGoHome}
@@ -162,7 +154,6 @@ const Tavern = () => {
         </Button>
       </div>
 
-      {/* Controles de áudio */}
       <div className="absolute top-4 right-4 z-50">
         <Button
           onClick={handleToggleMute}

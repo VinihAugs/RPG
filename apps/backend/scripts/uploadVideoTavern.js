@@ -5,17 +5,14 @@ const YOUTUBE_VIDEO_URL = 'https://youtu.be/Qg333ef7fJ4';
 
 async function uploadVideo() {
   try {
-    // Conectar ao MongoDB
     await mongoose.connect(process.env.MONGODB_URI, {
       useNewUrlParser: true,
       useUnifiedTopology: true,
     });
     console.log('✅ Conectado ao MongoDB');
 
-    // Agora armazenamos a URL do vídeo no YouTube
     const videoPath = YOUTUBE_VIDEO_URL;
 
-    // Buscar ou criar registro
     let videoTavern = await VideoTavern.findOne();
     
     if (!videoTavern) {
@@ -32,7 +29,6 @@ async function uploadVideo() {
     console.log('✅ Vídeo da taverna salvo com sucesso!');
     console.log('📁 Caminho:', videoPath);
 
-    // Fechar conexão
     await mongoose.connection.close();
     console.log('✅ Conexão fechada');
     process.exit(0);

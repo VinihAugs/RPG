@@ -36,15 +36,12 @@ const CharacterDetails = () => {
   const location = useLocation();
   const characterData = location.state as CharacterData;
 
-  // Hook para cache de dados
   const { saveCharacterDataToCache, loadCharacterDataFromCache } = useCharacterCache();
 
-  // Carregar dados do cache se não houver dados no state (evitar loop de navegação)
   useEffect(() => {
     if (!characterData) {
       const cachedData = loadCharacterDataFromCache();
       if (cachedData) {
-        // Permanecer no fluxo seguro: voltar ao início do wizard
         navigate("/character/new", { replace: true });
       } else {
         navigate("/character/new", { replace: true });
@@ -53,7 +50,7 @@ const CharacterDetails = () => {
   }, [characterData, navigate]);
 
   if (!characterData) {
-    return null; // Mostrar loading enquanto verifica cache
+    return null; 
   }
 
   const [alignment, setAlignment] = useState("");
@@ -109,7 +106,6 @@ const CharacterDetails = () => {
       flaws,
     };
 
-    // Salvar dados no cache antes de navegar
     saveCharacterDataToCache(characterDataWithDetails);
 
     navigate("/character/skills", {

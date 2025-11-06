@@ -2,6 +2,7 @@ const express = require('express');
 const VideoTavern = require('../models/VideoTavern');
 const { authenticateToken } = require('../middleware/auth');
 const router = express.Router();
+const DRIVE_VIDEO_URL = 'https://youtu.be/Qg333ef7fJ4';
 
 // @route   GET /api/video-tavern
 // @desc    Obter vídeo da taverna
@@ -13,14 +14,18 @@ router.get('/', async (req, res) => {
     // Se não existir, criar um registro vazio
     if (!videoTavern) {
       videoTavern = new VideoTavern({
-        video: ''
+        video: DRIVE_VIDEO_URL
       });
       await videoTavern.save();
     }
+
+    const videoUrl = videoTavern.video && videoTavern.video.startsWith('http')
+      ? videoTavern.video
+      : DRIVE_VIDEO_URL;
     
     res.json({
       success: true,
-      video: videoTavern.video
+      video: videoUrl
     });
   } catch (error) {
     console.error('Erro ao buscar vídeo da taverna:', error);

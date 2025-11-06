@@ -32,6 +32,7 @@ interface CharacterData {
   languages: string[];
   background?: string;
   alignment?: string;
+  gender?: string;
   age?: number;
   height?: string;
   weight?: string;
@@ -530,10 +531,31 @@ const CharacterEquipmentSelection = () => {
         items: allEquipment.filter(item => item.type === 'item')
       };
 
+      // Função para normalizar a raça (remover variações como "(Padrão)", "(Drow)", etc.)
+      // e mapear variações de nomes para os valores aceitos pelo backend
+      const normalizeRace = (race: string): string => {
+        // Remove padrões como "(Padrão)", "(Drow)", etc.
+        let normalized = race.replace(/\s*\([^)]*\)\s*/g, '').trim();
+        
+        // Mapeamento de variações de nomes para valores aceitos pelo backend
+        const raceMapping: { [key: string]: string } = {
+          'Alto Elfo': 'Elfo Alto',
+          'Halfling Pés Leves': 'Halfling Pés-Ligeiros',
+          'Halfling Pés-Ligeiros': 'Halfling Pés-Ligeiros',
+        };
+        
+        // Se houver mapeamento, usar o valor mapeado
+        if (raceMapping[normalized]) {
+          return raceMapping[normalized];
+        }
+        
+        return normalized;
+      };
+
       // Montar payload para criação no backend
       const payload = {
         name: characterData.name,
-        race: characterData.race,
+        race: normalizeRace(characterData.race),
         class: characterData.class,
         level: characterData.level,
         experience: 0,
@@ -548,6 +570,11 @@ const CharacterEquipmentSelection = () => {
         avatarUrl: characterData.avatarUrl,
         background: characterData.background,
         alignment: characterData.alignment,
+        gender: characterData.gender,
+        skills: characterData.skills || [],
+        savingThrows: characterData.savingThrows || [],
+        languages: characterData.languages || [],
+        equipment: allEquipment,
       } as const;
 
       // Criar personagem

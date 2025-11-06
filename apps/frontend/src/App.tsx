@@ -13,6 +13,8 @@ import CharacterEquipment from "./pages/CharacterEquipment";
 import CharacterCreationForm from "./components/character/CharacterCreationForm";
 import CharacterSkillsSelection from "./components/character/CharacterSkillsSelection";
 import NotFound from "./pages/NotFound";
+import UnderDevelopment from "./pages/UnderDevelopment";
+import Tavern from "./pages/Tavern";
 
 const queryClient = new QueryClient();
 
@@ -26,12 +28,17 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="/characters" element={<Characters />} />
+          <Route path="/character/:id/equipment" element={<CharacterSheet />} />
+          <Route path="/character/:id/spells" element={<CharacterSheet />} />
+          <Route path="/character/:id/grimoire" element={<CharacterSheet />} />
           <Route path="/character/:id" element={<CharacterSheet />} />
           <Route path="/character/new" element={<CharacterNew />} />
           <Route path="/character/creation" element={<CharacterCreationForm />} />
           <Route path="/character/details" element={<CharacterDetails />} />
           <Route path="/character/equipment" element={<CharacterEquipment />} />
           <Route path="/character/skills" element={<CharacterSkillsSelection />} />
+          <Route path="/under-development" element={<UnderDevelopment />} />
+          <Route path="/tavern" element={<Tavern />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

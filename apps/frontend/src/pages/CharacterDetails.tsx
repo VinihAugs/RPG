@@ -28,6 +28,7 @@ interface CharacterData {
   skills: string[];
   languages: string[];
   background?: string;
+  gender?: string;
 }
 
 const CharacterDetails = () => {

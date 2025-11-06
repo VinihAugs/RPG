@@ -34,6 +34,7 @@ export interface Character {
     armorClass: number;
   };
   avatarUrl?: string;
+  appearanceUrl?: string;
   background?: string;
   alignment?: string;
   skills?: string[];
@@ -225,6 +226,16 @@ class ApiClient {
     avatarUrl?: string;
     background?: string;
     alignment?: string;
+    gender?: string;
+    skills?: string[];
+    savingThrows?: string[];
+    languages?: string[];
+    equipment?: Array<{
+      name: string;
+      type: string;
+      description: string;
+      quantity: number;
+    }>;
   }): Promise<{ message: string; character: Character }> {
     return this.request<{ message: string; character: Character }>('/characters', {
       method: 'POST',
@@ -715,6 +726,38 @@ class ApiClient {
     } catch (error) {
       console.error('Erro ao buscar classes:', error);
       return [];
+    }
+  }
+
+  // Buscar vídeo da taverna
+  async getVideoTavern(): Promise<{ success: boolean; video: string }> {
+    try {
+      const response = await this.request<{
+        success: boolean;
+        video: string;
+      }>('/video-tavern');
+      return response;
+    } catch (error: any) {
+      console.error('Erro ao buscar vídeo da taverna:', error);
+      throw new Error(error.message || 'Erro ao buscar vídeo da taverna');
+    }
+  }
+
+  // Atualizar vídeo da taverna
+  async updateVideoTavern(video: string): Promise<{ success: boolean; message: string; video: string }> {
+    try {
+      const response = await this.request<{
+        success: boolean;
+        message: string;
+        video: string;
+      }>('/video-tavern', {
+        method: 'PUT',
+        body: JSON.stringify({ video }),
+      });
+      return response;
+    } catch (error: any) {
+      console.error('Erro ao atualizar vídeo da taverna:', error);
+      throw new Error(error.message || 'Erro ao atualizar vídeo da taverna');
     }
   }
 }

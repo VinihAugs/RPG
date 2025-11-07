@@ -116,6 +116,51 @@ router.post('/', [
       });
     }
 
+    const attemptToConvertJsArrayString = (value) => {
+      const withQuotedKeys = value
+        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+        .replace(/'([^']*)'/g, (_, inner) => `"${inner.replace(/"/g, '\\"')}"`);
+      return JSON.parse(withQuotedKeys);
+    };
+
+    const parseArray = (value) => {
+      if (Array.isArray(value)) {
+        return value;
+      }
+      if (typeof value === 'string') {
+        try {
+          const parsed = JSON.parse(value);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+          try {
+            const parsed = attemptToConvertJsArrayString(value);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch (innerError) {
+            console.warn('Falha ao fazer parse de array:', value, innerError);
+          }
+          return [];
+        }
+      }
+      return [];
+    };
+
+    const sanitizeStringArray = (value) =>
+      parseArray(value)
+        .filter((item) => typeof item === 'string');
+
+    const sanitizeEquipment = (value) =>
+      parseArray(value)
+        .filter((item) => item && typeof item === 'object')
+        .map((item) => ({
+          name: String(item.name || '').trim(),
+          type: String(item.type || '').trim(),
+          description: String(item.description || '').trim(),
+          quantity: Number.isFinite(item.quantity) ? item.quantity : 1
+        }))
+        .filter((item) => item.name);
+
+    const equipment = sanitizeEquipment(req.body.equipment);
+
     const characterData = {
       userId: req.user._id,
       name: req.body.name,
@@ -141,12 +186,14 @@ router.post('/', [
       },
       avatarUrl: req.body.avatarUrl || null,
       avatarData: req.body.avatarData || null,
+      appearanceUrl: req.body.appearanceUrl || req.body.avatarUrl || null,
       backgroundDescription: req.body.backgroundDescription || '',
       alignment: req.body.alignment || null,
-      skills: req.body.skills || [],
-      savingThrows: req.body.savingThrows || [],
-      languages: req.body.languages || [],
-      equipment: req.body.equipment || []
+      skills: sanitizeStringArray(req.body.skills),
+      savingThrows: sanitizeStringArray(req.body.savingThrows),
+      languages: sanitizeStringArray(req.body.languages),
+      equipment,
+      items: sanitizeEquipment(req.body.items)
     };
 
     console.log('Dados do personagem preparados:', JSON.stringify(characterData, null, 2));
@@ -225,7 +272,7 @@ router.put('/:id', [
     }
 
     const allowedUpdates = [
-      'name', 'level', 'experience', 'avatarUrl', 'background', 
+      'name', 'level', 'experience', 'avatarUrl', 'avatarData', 'appearanceUrl', 'background', 
       'alignment', 'equipment', 'spells', 'notes'
     ];
 

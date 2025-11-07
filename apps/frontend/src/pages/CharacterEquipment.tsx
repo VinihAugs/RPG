@@ -197,13 +197,10 @@ const CharacterEquipmentSelection = () => {
       }
 
       try {
-        console.log('[equip] carregando antecedentes para', characterData.background);
         const backgroundData = await api.getBackgrounds();
-        console.log('[equip] antecedentes recebidos', backgroundData?.length);
         const background = backgroundData.find(bg => 
           bg.nome_antecedente.toLowerCase() === characterData.background.toLowerCase()
         );
-        console.log('[equip] antecedente correspondente', background);
         
         if (background) {
           const backgroundId = (background as any).id_antecedente ?? (background as any).id;
@@ -211,7 +208,6 @@ const CharacterEquipmentSelection = () => {
             console.warn('Antecedente encontrado, mas sem id_antecedente/id:', background);
           }
           const equipmentData = backgroundId ? await api.getEquipmentByBackground(backgroundId, background.nome_antecedente) : null;
-          console.log('[equip] equipamentos do antecedente recebidos', equipmentData);
           if (equipmentData) {
             setBackgroundEquipment(equipmentData);
             
@@ -540,6 +536,7 @@ const CharacterEquipmentSelection = () => {
           charisma: characterData.charisma,
         },
         avatarUrl: characterData.avatarUrl,
+        appearanceUrl: characterData.appearanceUrl ?? characterData.avatarUrl,
         background: characterData.background,
         alignment: characterData.alignment,
         gender: characterData.gender,

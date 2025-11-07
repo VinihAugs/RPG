@@ -123,22 +123,13 @@ const CharacterSkillsSelection = () => {
           setBackgroundSkills(backgroundSkillIds);
           setSelectedSkills(backgroundSkillIds); 
           
-          console.log('Perícias do antecedente processadas:', {
-            backgroundSkillIds,
-            selectedBackground: selectedBackground?.nome_antecedente
-          });
         }
 
         const allAutoLanguages: string[] = [];
-        const allLanguageChoices: string[] = [];
         let maxLanguageChoices = 0;
         
-        console.log('=== INÍCIO DO PROCESSAMENTO DE IDIOMAS ===');
-
-        console.log('1. PROCESSANDO IDIOMAS DA CLASSE:', selectedClass?.name_class);
         if (selectedClass) {
           const proficiencies = await api.getClassPeric(selectedClass.id);
-          console.log('Proficiências da classe:', proficiencies);
           
           if (proficiencies?.prof_idioma_classe) {
             const classLanguages = proficiencies.prof_idioma_classe
@@ -146,7 +137,6 @@ const CharacterSkillsSelection = () => {
               .map((lang: string) => lang.trim())
               .filter(Boolean);
             
-            console.log('Idiomas da classe extraídos:', classLanguages);
             
             const validClassLanguages = classLanguages.filter(lang => 
               lang.toLowerCase() !== 'nenhuma' && lang.toLowerCase() !== 'none'
@@ -157,36 +147,20 @@ const CharacterSkillsSelection = () => {
               const quantityMatch = choiceText?.match(/(\d+)/);
               if (quantityMatch) {
                 maxLanguageChoices += parseInt(quantityMatch[1]);
-                console.log('Escolha de idiomas da classe adicionada:', parseInt(quantityMatch[1]));
               }
             } else if (validClassLanguages.length > 0) {
               const validNamesOnly = validClassLanguages.filter(lang => languages.includes(lang));
               allAutoLanguages.push(...validNamesOnly);
-              console.log('Idiomas automáticos da classe adicionados:', validNamesOnly);
-            } else {
-              console.log('Classe não tem idiomas válidos (apenas "Nenhuma")');
             }
-
             const extraFromClass = getExtraCountFromTexts(validClassLanguages);
             if (extraFromClass > 0) {
               maxLanguageChoices += extraFromClass;
-              console.log('Extras de idiomas da classe adicionados:', extraFromClass);
             }
-          } else {
-            console.log('Classe não tem prof_idioma_classe');
           }
         }
 
-        console.log('2. PROCESSANDO IDIOMAS DA RAÇA:', selectedRace?.raca_subraca);
         if (selectedRace) {
           const raceData = await api.getRaceComplete(selectedRace.id);
-          console.log('Dados da raça carregados:', {
-            raceId: selectedRace.id,
-            raceName: selectedRace.raca_subraca,
-            raceData,
-            abilities: raceData?.abilities,
-            idiomas: raceData?.abilities?.idiomas
-          });
           
           if (raceData?.abilities?.idiomas) {
             const raceLanguages = raceData.abilities.idiomas
@@ -194,7 +168,6 @@ const CharacterSkillsSelection = () => {
               .map((lang: string) => lang.trim())
               .filter(Boolean);
             
-            console.log('Idiomas da raça processados:', raceLanguages);
             
             const validRaceLanguages = raceLanguages.filter(lang => 
               lang.toLowerCase() !== 'nenhuma' && lang.toLowerCase() !== 'none'
@@ -205,85 +178,50 @@ const CharacterSkillsSelection = () => {
               const quantityMatch = choiceText?.match(/(\d+)/);
               if (quantityMatch) {
                 maxLanguageChoices += parseInt(quantityMatch[1]);
-                console.log('Escolha de idiomas da raça adicionada:', parseInt(quantityMatch[1]));
               }
             } else if (validRaceLanguages.length > 0) {
               const validNamesOnly = validRaceLanguages.filter(lang => languages.includes(lang));
               allAutoLanguages.push(...validNamesOnly);
-              console.log('Idiomas automáticos da raça adicionados:', validNamesOnly);
-            } else {
-              console.log('Raça não tem idiomas válidos (apenas "Nenhuma")');
             }
-
             const extraFromRace = getExtraCountFromTexts(validRaceLanguages);
             if (extraFromRace > 0) {
               maxLanguageChoices += extraFromRace;
-              console.log('Extras de idiomas da raça adicionados:', extraFromRace);
             }
-          } else {
-            console.log('Raça não tem idiomas definidos');
           }
         }
 
-        console.log('3. PROCESSANDO IDIOMAS DO ANTECEDENTE:', selectedBackground?.nome_antecedente);
         if (selectedBackground?.prof_ferramentas_idiomas) {
-          console.log('prof_ferramentas_idiomas:', selectedBackground.prof_ferramentas_idiomas);
-          
           const backgroundToolsLanguages = selectedBackground.prof_ferramentas_idiomas
             .split(', ')
             .map((item: string) => item.trim())
             .filter(Boolean);
-          
-          console.log('Itens do antecedente extraídos:', backgroundToolsLanguages);
           
           const backgroundLanguages = backgroundToolsLanguages.filter(item => 
             (languages.includes(item) || item.toLowerCase().includes('idioma')) &&
             item.toLowerCase() !== 'nenhuma' && item.toLowerCase() !== 'none'
           );
           
-          console.log('Idiomas filtrados do antecedente:', backgroundLanguages);
-          
           if (backgroundLanguages.some(lang => lang.toLowerCase().includes('escolha'))) {
             const choiceText = backgroundLanguages.find(lang => lang.toLowerCase().includes('escolha'));
             const quantityMatch = choiceText?.match(/(\d+)/);
             if (quantityMatch) {
               maxLanguageChoices += parseInt(quantityMatch[1]);
-              console.log('Escolha de idiomas do antecedente adicionada:', parseInt(quantityMatch[1]));
             }
           } else if (backgroundLanguages.length > 0) {
             const validNamesOnly = backgroundLanguages.filter(lang => languages.includes(lang));
             allAutoLanguages.push(...validNamesOnly);
-            console.log('Idiomas automáticos do antecedente adicionados:', validNamesOnly);
-          } else {
-            console.log('Antecedente não tem idiomas válidos (apenas "Nenhuma" ou ferramentas)');
           }
 
           const extraFromBackground = getExtraCountFromTexts(backgroundLanguages);
           if (extraFromBackground > 0) {
             maxLanguageChoices += extraFromBackground;
-            console.log('Extras de idiomas do antecedente adicionados:', extraFromBackground);
           }
-        } else {
-          console.log('Antecedente não tem prof_ferramentas_idiomas');
         }
 
-        console.log('=== RESUMO FINAL DOS IDIOMAS ===');
-        console.log('allAutoLanguages final:', allAutoLanguages);
-        console.log('maxLanguageChoices final:', maxLanguageChoices);
-        console.log('Quantidade de idiomas automáticos:', allAutoLanguages.length);
-        
         setAutoLanguages(allAutoLanguages);
         setMaxLanguagesToSelect(maxLanguageChoices);
         setSelectedLanguages(allAutoLanguages);
         setAvailableLanguages(languages);
-        
-        console.log('Idiomas processados:', {
-          allAutoLanguages,
-          maxLanguageChoices,
-          selectedClass: selectedClass?.name_class,
-          selectedRace: selectedRace?.raca_subraca,
-          selectedBackground: selectedBackground?.nome_antecedente
-        });
 
         if (selectedClass) {
           const proficiencies = await api.getClassPeric(selectedClass.id);
@@ -358,14 +296,6 @@ const CharacterSkillsSelection = () => {
                 .filter(Boolean);
               
               const allAvailableSkills = [...mappedSkills, ...backgroundSkillsToAdd];
-              
-              console.log('Perícias da classe processadas:', {
-                skillType,
-                maxSkills,
-                mappedSkills: mappedSkills.length,
-                backgroundSkillsToAdd: backgroundSkillsToAdd.length,
-                allAvailableSkills: allAvailableSkills.length
-              });
               
               if (allAvailableSkills.length > 0) {
                 setAvailableSkills(allAvailableSkills);

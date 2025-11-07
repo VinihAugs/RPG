@@ -24,6 +24,7 @@ interface CharacterData {
   wisdom: number;
   charisma: number;
   avatarUrl: string;
+  appearanceUrl?: string;
   savingThrows: string[];
   skills: string[];
   languages: string[];
@@ -60,7 +61,7 @@ const CharacterDetails = () => {
   const [eyes, setEyes] = useState("");
   const [skin, setSkin] = useState("");
   const [hair, setHair] = useState("");
-  const [appearanceUrl, setAppearanceUrl] = useState("");
+  const [appearanceUrl, setAppearanceUrl] = useState(characterData.appearanceUrl ?? characterData.avatarUrl ?? "");
   const [personalityTraits, setPersonalityTraits] = useState("");
   const [ideals, setIdeals] = useState("");
   const [bonds, setBonds] = useState("");

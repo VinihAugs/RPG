@@ -566,7 +566,6 @@ class ApiClient {
   } | null> {
     try {
       const url = `/equipments/background/${id_antecedente}${name ? `?name=${encodeURIComponent(name)}` : ''}`;
-      console.log('[api] → GET', url, { id_antecedente, name });
       const response = await this.request<{
         success: boolean;
         data: {
@@ -587,8 +586,6 @@ class ApiClient {
           }>;
         };
         }>(url);
-
-      console.log('[api] ← /equipments/background response', response);
       return response.data;
     } catch (error) {
       console.error('[api] ✖ erro getEquipmentByBackground', { id_antecedente, name, error });

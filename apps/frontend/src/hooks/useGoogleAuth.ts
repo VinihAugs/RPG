@@ -22,8 +22,6 @@ interface GoogleUser {
 export const useGoogleAuth = (onSuccess?: (data: any) => void) => {
   const initializeGoogleAuth = useCallback(() => {
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '565598324080-fc5ub11udaf50ufpih7483kd2r0epic9.apps.googleusercontent.com';
-    console.log('Google Client ID:', clientId);
-    console.log('Environment variables:', import.meta.env);
     
     if (typeof window !== 'undefined' && window.google) {
       window.google.accounts.id.initialize({

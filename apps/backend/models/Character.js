@@ -188,16 +188,16 @@ const characterSchema = new mongoose.Schema({
     maxlength: [1000, 'Defeitos muito longos']
   },
   equipment: [{
-    name: String,
-    type: String,
-    description: String,
-    quantity: { type: Number, default: 1 }
+    name: { type: String, required: true, trim: true },
+    type: { type: String, required: true, trim: true },
+    description: { type: String, default: '', trim: true },
+    quantity: { type: Number, default: 1, min: 1 }
   }],
   items: [{
-    name: String,
-    type: String,
-    description: String,
-    quantity: { type: Number, default: 1 }
+    name: { type: String, required: true, trim: true },
+    type: { type: String, required: true, trim: true },
+    description: { type: String, default: '', trim: true },
+    quantity: { type: Number, default: 1, min: 1 }
   }],
   spells: [{
     name: String,

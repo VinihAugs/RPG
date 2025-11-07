@@ -9,8 +9,6 @@ async function uploadVideo() {
       useNewUrlParser: true,
       useUnifiedTopology: true,
     });
-    console.log('✅ Conectado ao MongoDB');
-
     const videoPath = YOUTUBE_VIDEO_URL;
 
     let videoTavern = await VideoTavern.findOne();
@@ -19,18 +17,13 @@ async function uploadVideo() {
       videoTavern = new VideoTavern({
         video: videoPath
       });
-      console.log('📝 Criando novo registro de vídeo da taverna');
     } else {
       videoTavern.video = videoPath;
-      console.log('📝 Atualizando registro existente de vídeo da taverna');
     }
 
     await videoTavern.save();
-    console.log('✅ Vídeo da taverna salvo com sucesso!');
-    console.log('📁 Caminho:', videoPath);
 
     await mongoose.connection.close();
-    console.log('✅ Conexão fechada');
     process.exit(0);
   } catch (error) {
     console.error('❌ Erro ao fazer upload do vídeo:', error);

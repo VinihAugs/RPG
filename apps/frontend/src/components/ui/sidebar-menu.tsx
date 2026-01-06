@@ -54,7 +54,11 @@ const SidebarMenu = ({ characterName, characterId, onDiceRollerToggle, showDiceR
   };
 
   const handleWallet = () => {
-    navigate("/under-development");
+    if (characterId) {
+      navigate(`/character/${characterId}/wallet`);
+    } else {
+      navigate("/wallet");
+    }
     setOpen(false);
   };
 

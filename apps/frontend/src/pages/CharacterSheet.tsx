@@ -15,6 +15,7 @@ import DiceRoller from "../components/DiceRoller";
 import AttributesRadarChart from "../components/character/AttributesRadarChart";
 import SkillDiceRoller from "../components/character/SkillDiceRoller";
 import SidebarMenu from "../components/ui/sidebar-menu";
+import WalletContent from "../components/wallet/WalletContent";
 import darkImage from "../assets/dark.png";
 
 const CharacterSheet = () => {
@@ -34,15 +35,17 @@ const CharacterSheet = () => {
     if (path.includes('/equipment')) return 'equipment';
     if (path.includes('/spells')) return 'spells';
     if (path.includes('/grimoire')) return 'grimoire';
+    if (path.includes('/wallet')) return 'wallet';
     return 'home';
   };
   
   const activeSection = getActiveSection();
 
   useEffect(() => {
-    if (activeSection === 'equipment' || activeSection === 'spells' || activeSection === 'grimoire') {
+    if (activeSection === 'spells' || activeSection === 'grimoire') {
       navigate('/under-development');
     }
+    // Equipment e Wallet não precisam redirecionar, serão renderizadas como seções
   }, [activeSection, navigate]);
 
   useEffect(() => {
@@ -525,7 +528,7 @@ const CharacterSheet = () => {
 
           {/* Section-specific content */}
           {activeSection === "equipment" && (
-            <CharacterEquipment characterId={character._id} />
+            <CharacterEquipment characterId={character._id} character={character} />
           )}
 
           {activeSection === "spells" && (
@@ -534,6 +537,9 @@ const CharacterSheet = () => {
 
           {activeSection === "grimoire" && (
             <CharacterNotes characterId={character._id} />
+          )}
+          {activeSection === "wallet" && (
+            <WalletContent characterId={character._id} />
           )}
       </div>
       </div>

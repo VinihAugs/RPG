@@ -16,6 +16,7 @@ const classPericRoutes = require('./routes/classPeric');
 const backgroundRoutes = require('./routes/backgrounds');
 const equipmentRoutes = require('./routes/equipments');
 const videoTavernRoutes = require('./routes/videoTavern');
+const walletRoutes = require('./routes/wallet');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -68,6 +69,7 @@ app.use('/api/class-peric', classPericRoutes);
 app.use('/api/backgrounds', backgroundRoutes);
 app.use('/api/equipments', equipmentRoutes);
 app.use('/api/video-tavern', videoTavernRoutes);
+app.use('/api/wallet', walletRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ 

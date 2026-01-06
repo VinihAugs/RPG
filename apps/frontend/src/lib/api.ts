@@ -715,6 +715,173 @@ class ApiClient {
       throw new Error(error.message || 'Erro ao atualizar vídeo da taverna');
     }
   }
+
+  // Wallet endpoints
+  async getWallet(characterId: string): Promise<{
+    success: boolean;
+    wallet: {
+      _id: string;
+      balance: number;
+      characterId: string;
+      createdAt: string;
+      updatedAt: string;
+    };
+  }> {
+    return this.request<{
+      success: boolean;
+      wallet: {
+        _id: string;
+        balance: number;
+        characterId: string;
+        createdAt: string;
+        updatedAt: string;
+      };
+    }>(`/wallet/character/${characterId}`);
+  }
+
+  async deposit(characterId: string, amount: number): Promise<{
+    success: boolean;
+    message: string;
+    wallet: { balance: number };
+    transaction: any;
+  }> {
+    return this.request<{
+      success: boolean;
+      message: string;
+      wallet: { balance: number };
+      transaction: any;
+    }>(`/wallet/character/${characterId}/deposit`, {
+      method: 'POST',
+      body: JSON.stringify({ amount }),
+    });
+  }
+
+  async withdraw(characterId: string, amount: number): Promise<{
+    success: boolean;
+    message: string;
+    wallet: { balance: number };
+    transaction: any;
+  }> {
+    return this.request<{
+      success: boolean;
+      message: string;
+      wallet: { balance: number };
+      transaction: any;
+    }>(`/wallet/character/${characterId}/withdraw`, {
+      method: 'POST',
+      body: JSON.stringify({ amount }),
+    });
+  }
+
+  async getTransactions(characterId: string, page: number = 1, limit: number = 50): Promise<{
+    success: boolean;
+    transactions: Array<{
+      _id: string;
+      type: 'deposit' | 'withdraw' | 'purchase' | 'sale';
+      amount: number;
+      balanceBefore: number;
+      balanceAfter: number;
+      description: string;
+      items?: Array<{
+        name: string;
+        index: string;
+        price: number;
+        quantity: number;
+      }>;
+      createdAt: string;
+    }>;
+    pagination: {
+      page: number;
+      limit: number;
+      total: number;
+      pages: number;
+    };
+  }> {
+    return this.request<{
+      success: boolean;
+      transactions: Array<{
+        _id: string;
+        type: 'deposit' | 'withdraw' | 'purchase' | 'sale';
+        amount: number;
+        balanceBefore: number;
+        balanceAfter: number;
+        description: string;
+        items?: Array<{
+          name: string;
+          index: string;
+          price: number;
+          quantity: number;
+        }>;
+        createdAt: string;
+      }>;
+      pagination: {
+        page: number;
+        limit: number;
+        total: number;
+        pages: number;
+      };
+    }>(`/wallet/character/${characterId}/transactions?page=${page}&limit=${limit}`);
+  }
+
+  async purchaseItems(characterId: string, items: Array<{
+    name: string;
+    index?: string;
+    url?: string;
+    price: number;
+    cost?: string;
+    weight?: number;
+    category?: string;
+    description?: string;
+    quantity?: number;
+  }>): Promise<{
+    success: boolean;
+    message: string;
+    wallet: { balance: number };
+    transaction: any;
+    items: any[];
+  }> {
+    return this.request<{
+      success: boolean;
+      message: string;
+      wallet: { balance: number };
+      transaction: any;
+      items: any[];
+    }>(`/wallet/character/${characterId}/purchase`, {
+      method: 'POST',
+      body: JSON.stringify({ items }),
+    });
+  }
+
+  async getPurchasedItems(characterId: string, sold?: boolean): Promise<{
+    success: boolean;
+    items: Array<{
+      _id: string;
+      name: string;
+      index: string;
+      price: number;
+      quantity: number;
+      category: string;
+      sold: boolean;
+      createdAt: string;
+    }>;
+    count: number;
+  }> {
+    const soldParam = sold !== undefined ? `?sold=${sold}` : '';
+    return this.request<{
+      success: boolean;
+      items: Array<{
+        _id: string;
+        name: string;
+        index: string;
+        price: number;
+        quantity: number;
+        category: string;
+        sold: boolean;
+        createdAt: string;
+      }>;
+      count: number;
+    }>(`/wallet/character/${characterId}/items${soldParam}`);
+  }
 }
 
 export const api = new ApiClient();

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { term } from "@/i18n";
 import {
   combat,
   races as names,
@@ -28,6 +30,7 @@ import { useToast } from "../../hooks/use-toast";
 import { Loader2, Sparkles } from "lucide-react";
 
 const CharacterCreationForm = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
@@ -72,8 +75,8 @@ const CharacterCreationForm = () => {
       });
 
       toast({
-        title: "Personagem criado!",
-        description: `${formData.name} foi adicionado à sua coleção.`,
+        title: t("characters.created"),
+        description: t("characters.added", { name: formData.name }),
       });
 
       await queryClient.invalidateQueries({ queryKey: ["characters"] });
@@ -81,8 +84,9 @@ const CharacterCreationForm = () => {
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Erro ao criar personagem",
-        description: error instanceof Error ? error.message : "Erro inesperado",
+        title: t("characters.createError"),
+        description:
+          error instanceof Error ? error.message : t("common.unexpected"),
       });
     } finally {
       setLoading(false);
@@ -96,19 +100,17 @@ const CharacterCreationForm = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-purple-300" />
-              Informações Básicas
+              {t("characters.basics")}
             </CardTitle>
-            <CardDescription>
-              Defina o nome, raça e classe do personagem
-            </CardDescription>
+            <CardDescription>{t("characters.basicsHint")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Nome do Personagem *</Label>
+              <Label htmlFor="name">{t("characters.characterName")}</Label>
               <Input
                 id="name"
                 maxLength={50}
-                placeholder="Ex: Gandalf"
+                placeholder={t("characters.example")}
                 value={formData.name}
                 onChange={(e) => handleInputChange("name", e.target.value)}
                 required
@@ -116,19 +118,19 @@ const CharacterCreationForm = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="race">Raça *</Label>
+              <Label htmlFor="race">{t("characters.raceRequired")}</Label>
               <Select
                 value={formData.race}
                 onValueChange={(value) => handleInputChange("race", value)}
                 required
               >
-                <SelectTrigger id="race" aria-label="Raça">
-                  <SelectValue placeholder={"Selecione a raça"} />
+                <SelectTrigger id="race" aria-label={t("characters.race")}>
+                  <SelectValue placeholder={t("characters.selectRace")} />
                 </SelectTrigger>
                 <SelectContent>
                   {races.map((race) => (
                     <SelectItem key={race.id} value={race.raca_subraca}>
-                      {race.raca_subraca}
+                      {term("race", race.raca_subraca)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -136,19 +138,19 @@ const CharacterCreationForm = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="class">Classe *</Label>
+              <Label htmlFor="class">{t("characters.classRequired")}</Label>
               <Select
                 value={formData.class}
                 onValueChange={(value) => handleInputChange("class", value)}
                 required
               >
-                <SelectTrigger id="class" aria-label="Classe">
-                  <SelectValue placeholder={"Selecione a classe"} />
+                <SelectTrigger id="class" aria-label={t("characters.class")}>
+                  <SelectValue placeholder={t("characters.selectClass")} />
                 </SelectTrigger>
                 <SelectContent>
                   {classes.map((cls) => (
                     <SelectItem key={cls.id} value={cls.name_class}>
-                      {cls.name_class}
+                      {term("class", cls.name_class)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -156,7 +158,7 @@ const CharacterCreationForm = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="level">Nível Inicial</Label>
+              <Label htmlFor="level">{t("characters.initial")}</Label>
               <Input
                 id="level"
                 required
@@ -174,19 +176,17 @@ const CharacterCreationForm = () => {
 
         <Card>
           <CardHeader>
-            <CardTitle>Atributos</CardTitle>
-            <CardDescription>
-              Defina os valores dos atributos (8-18)
-            </CardDescription>
+            <CardTitle>{t("characters.abilities")}</CardTitle>
+            <CardDescription>{t("characters.abilitiesHint")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {[
-              { key: "strength", label: "Força" },
-              { key: "dexterity", label: "Destreza" },
-              { key: "constitution", label: "Constituição" },
-              { key: "intelligence", label: "Inteligência" },
-              { key: "wisdom", label: "Sabedoria" },
-              { key: "charisma", label: "Carisma" },
+              { key: "strength", label: t("sheet.strength") },
+              { key: "dexterity", label: t("sheet.dexterity") },
+              { key: "constitution", label: t("sheet.constitution") },
+              { key: "intelligence", label: t("sheet.intelligence") },
+              { key: "wisdom", label: t("sheet.wisdom") },
+              { key: "charisma", label: t("sheet.charisma") },
             ].map((attr) => (
               <div
                 key={attr.key}
@@ -212,16 +212,14 @@ const CharacterCreationForm = () => {
 
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Status Calculados</CardTitle>
-            <CardDescription>
-              Valores automáticos baseados em classe e atributos
-            </CardDescription>
+            <CardTitle>{t("characters.computed")}</CardTitle>
+            <CardDescription>{t("characters.computedHint")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="text-center p-4 bg-muted rounded-lg">
                 <div className="text-sm text-muted-foreground mb-1">
-                  Pontos de Vida
+                  {t("sheet.hp")}
                 </div>
                 <div className="text-3xl font-bold text-purple-300">
                   {formData.class ? stats.maxHp : "?"}
@@ -229,7 +227,7 @@ const CharacterCreationForm = () => {
               </div>
               <div className="text-center p-4 bg-muted rounded-lg">
                 <div className="text-sm text-muted-foreground mb-1">
-                  Classe de Armadura
+                  {t("sheet.armor")}
                 </div>
                 <div className="text-3xl font-bold text-secondary">
                   {stats.armorClass}
@@ -237,7 +235,7 @@ const CharacterCreationForm = () => {
               </div>
               <div className="text-center p-4 bg-muted rounded-lg">
                 <div className="text-sm text-muted-foreground mb-1">
-                  Experiência Inicial
+                  {t("characters.initialXP")}
                 </div>
                 <div className="text-3xl font-bold text-accent">0 XP</div>
               </div>
@@ -253,11 +251,11 @@ const CharacterCreationForm = () => {
           onClick={() => navigate("/characters")}
           disabled={loading}
         >
-          Cancelar
+          {t("common.cancel")}
         </Button>
         <Button type="submit" disabled={loading}>
           {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Criar Personagem
+          {t("characters.create")}
         </Button>
       </div>
     </form>

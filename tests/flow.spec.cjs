@@ -1,12 +1,32 @@
 const { test, expect } = require("@playwright/test");
 const { AxeBuilder } = require("@axe-core/playwright");
 test("registro, ficha, sessão e isolamento", async ({ page }, info) => {
-  const mobile = info.project.name === "mobile";
+  const mobile = info.project.name.endsWith("-mobile");
+  const locale = info.project.use.locale;
+  const messages = require("./messages.cjs")(locale);
+  const t = (key) => messages[key];
+  const language = page.locator("#language");
+  const checkWidth = () =>
+    expect
+      .poll(() =>
+        page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      )
+      .toBe(true);
+
   const email = info.project.name + "@example.org";
   const password = "LocalTest!123";
   const button = (name) => page.getByRole("button", { name, exact: true });
   const shot = async (name) => {
     await page.evaluate(() => window.scrollTo(0, 0));
+    if (["login", "characters"].includes(name)) {
+      const background = page.locator(".bg-cover").first();
+      await expect(background).toHaveCSS("background-image", /citadel/);
+      await background.evaluate(async (el) => {
+        const image = new Image();
+        image.src = getComputedStyle(el).backgroundImage.slice(5, -2);
+        await image.decode();
+      });
+    }
     await expect
       .poll(() =>
         page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
@@ -14,17 +34,21 @@ test("registro, ficha, sessão e isolamento", async ({ page }, info) => {
       .toBe(true);
     if (process.env.SCREENSHOTS && mobile === (name === "mobile"))
       await page.screenshot({
-        path: "docs/screens/" + name + ".png",
+        path:
+          "docs/screens/" +
+          (locale === "pt-BR" ? "" : locale + "/") +
+          name +
+          ".png",
         animations: "disabled",
       });
   };
   const signup = async (email) => {
-    await page.getByRole("tab", { name: "Cadastro" }).click();
+    await page.getByRole("tab", { name: t("auth.signup") }).click();
     await page.fill("#signup-name", "Luna");
     await page.fill("#signup-email", email);
     await page.fill("#signup-password", password);
-    await button("Criar Conta").click();
-    await expect(button("Sair")).toBeVisible();
+    await button(t("auth.register")).click();
+    await expect(button(t("auth.logout"))).toBeVisible();
   };
   const scan = async () => {
     const { violations } = await new AxeBuilder({ page })
@@ -36,19 +60,30 @@ test("registro, ficha, sessão e isolamento", async ({ page }, info) => {
     );
     expect(violations.map((v) => v.id)).toEqual([]);
   };
-  await page.goto("/auth");
-  await expect(button("Entrar")).toBeVisible();
+  await page.goto("/");
+  await expect(language).toHaveValue(locale);
+  await checkWidth();
+  await button(t("common.start")).click();
+
+  await expect(button(t("auth.enter"))).toBeVisible();
   await shot("login");
   await scan();
+  await button(t("auth.enter")).click();
+  await expect
+    .poll(() =>
+      page.locator("#login-email").evaluate((field) => field.validationMessage),
+    )
+    .toBe(t("common.required"));
   await signup(email);
-  await button("Sair").click();
+  await button(t("auth.logout")).click();
   await page.fill("#login-email", email);
   await page.fill("#login-password", password);
-  await button("Entrar").click();
-  await button("Adicionar Novo").click();
-  await page.fill("#name", "Lyra");
-  for (const [i, name] of ["Elfo", "Mago"].entries()) {
-    await page.getByRole("combobox").nth(i).click();
+  await button(t("auth.enter")).click();
+  await button(t("characters.new")).click();
+  await page.fill("#name", "星の守り手 Lyra da Lua do Vale das Sombras");
+  await checkWidth();
+  for (const [i, name] of [t("race.elf"), t("class.wizard")].entries()) {
+    await page.locator("#race,#class").nth(i).click();
     await page.getByRole("option", { name, exact: true }).click();
   }
   await expect
@@ -56,53 +91,86 @@ test("registro, ficha, sessão e isolamento", async ({ page }, info) => {
       page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     )
     .toBe(true);
-  await button("Criar Personagem").click();
-  await expect(page.getByRole("heading", { name: "Lyra" })).toBeVisible();
+  await button(t("characters.create")).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "星の守り手 Lyra da Lua do Vale das Sombras",
+    }),
+  ).toBeVisible();
   const url = page.url();
+  await checkWidth();
+  await expect(
+    page.getByText(t("race.elf"), { exact: false }).first(),
+  ).toBeVisible();
+
   await page.locator("summary").click();
   await page.fill("[name=name]", "Lyra da Lua");
-  await button("Salvar").click();
+  await button(t("common.save")).click();
   await expect(
     page.getByRole("heading", { name: "Lyra da Lua" }),
   ).toBeVisible();
   for (const [tab, value] of [
-    ["Equipamentos", "Cajado"],
-    ["Magias", "Luz"],
-    ["Anotações", "Caminho do norte"],
+    [t("sheet.equipment"), "Cajado"],
+    [t("sheet.spells"), "Luz"],
+    [t("sheet.notes"), "Caminho do norte"],
   ]) {
     await page.getByRole("tab", { name: tab }).click();
-    if (tab === "Anotações") await page.locator("textarea").fill(value);
+    if (tab === t("sheet.notes")) await page.locator("textarea").fill(value);
     else {
-      await button("Adicionar").click();
-      await page.getByRole("textbox", { name: "Nome" }).fill(value);
+      await button(t("common.add")).click();
+      await page.getByRole("textbox", { name: t("common.name") }).fill(value);
     }
     const response = page.waitForResponse(
       (r) => r.request().method() === "PUT",
     );
-    await button("Salvar").click();
+    await button(t("common.save")).click();
     expect((await response).status()).toBe(200);
   }
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "Lyra da Lua" }),
   ).toBeVisible();
+  await language.selectOption(locale === "en" ? "ja" : "en");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute(
+    "lang",
+    locale === "en" ? "ja" : "en",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Lyra da Lua" }),
+  ).toBeVisible();
+  await language.selectOption(locale);
+  await expect(page.locator("html")).toHaveAttribute("lang", locale);
+  await expect(
+    page.getByText(t("class.wizard"), { exact: false }).first(),
+  ).toBeVisible();
   await shot("sheet");
   await shot("mobile");
   await scan();
-  await page.getByRole("tab", { name: "Anotações" }).click();
+  await page.getByRole("tab", { name: t("sheet.notes") }).click();
   await expect(page.locator("textarea")).toHaveValue("Caminho do norte");
-  await button("Dados").click();
-  await page.getByLabel("Quantidade").fill("21");
+  for (const [tab, value] of [
+    ["sheet.equipment", "Cajado"],
+    ["sheet.spells", "Luz"],
+  ]) {
+    await page.getByRole("tab", { name: t(tab) }).click();
+    await expect(
+      page.getByRole("textbox", { name: t("common.name") }),
+    ).toHaveValue(value);
+    await checkWidth();
+  }
+  await button(t("sheet.dice")).click();
+  await page.getByLabel(t("dice.quantity")).fill("21");
   await expect(button("d20")).toBeDisabled();
-  await page.getByLabel("Quantidade").fill("2");
+  await page.getByLabel(t("dice.quantity")).fill("2");
   await button("d20").click();
-  await expect(page.getByText("Total:", { exact: true })).toBeVisible();
+  await expect(page.getByText(t("dice.total"), { exact: true })).toBeVisible();
   await shot("dice");
-  await button("Voltar").click();
+  await button(t("common.back")).click();
   await expect(button("Lyra da Lua")).toBeVisible();
   await shot("characters");
   await scan();
-  await button("Sair").click();
+  await button(t("auth.logout")).click();
   await expect
     .poll(() =>
       page.evaluate(() => sessionStorage.getItem("rpg_auth_token") === null),
@@ -111,18 +179,21 @@ test("registro, ficha, sessão e isolamento", async ({ page }, info) => {
   await signup("second-" + email);
   await expect(page.getByText("Lyra da Lua")).toHaveCount(0);
   await page.goto(url);
-  await page.getByText(/Ficha indisponível/).click();
-  await button("Sair").click();
+  await button(t("sheet.unavailable")).click();
+  await button(t("auth.logout")).click();
   await page.fill("#login-email", email);
   await page.fill("#login-password", password);
-  await button("Entrar").click();
-  await button("GERENCIAR PERFIS").click();
-  await button("Excluir Lyra da Lua").click();
-  await button("Excluir").click();
+  await button(t("auth.enter")).click();
+  await button(t("characters.manage")).click();
+  await button(
+    t("characters.deleteName").replace("{{name}}", "Lyra da Lua"),
+  ).click();
+  await checkWidth();
+  await button(t("characters.delete")).click();
   await expect(page.getByText("Lyra da Lua")).toHaveCount(0);
   await page.reload();
-  await expect(button("Sair")).toBeVisible();
+  await expect(button(t("auth.logout"))).toBeVisible();
   await expect(page.getByText("Lyra da Lua")).toHaveCount(0);
-  await button("Sair").click();
-  await expect(button("Entrar")).toBeVisible();
+  await button(t("auth.logout")).click();
+  await expect(button(t("auth.enter"))).toBeVisible();
 });

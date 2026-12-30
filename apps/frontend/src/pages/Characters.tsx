@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "../lib/query";
 import { useState } from "react";
@@ -6,8 +7,8 @@ import { api, Character } from "../lib/api";
 import { Button } from "../components/ui/button";
 import { Plus, LogOut, Pencil, Trash2 } from "lucide-react";
 import { useToast } from "../hooks/use-toast";
-import characterPlaceholder from "../assets/character-placeholder.jpg";
-import dungeonBg from "../assets/dungeon-bg.jpg";
+import characterPlaceholder from "../assets/traveler.svg";
+import dungeonBg from "../assets/citadel.svg?no-inline";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,9 +20,8 @@ import {
   AlertDialogTitle,
 } from "../components/ui/alert-dialog";
 
-// Removido interface Character duplicada - usando a do api.ts
-
 const Characters = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [page, setPage] = useState(1);
@@ -62,16 +62,17 @@ const Characters = () => {
       await remove.mutateAsync(characterToDelete._id);
 
       toast({
-        title: "Personagem excluído",
-        description: `${characterToDelete.name} foi removido com sucesso.`,
+        title: t("characters.deleted"),
+        description: t("characters.removed", { name: characterToDelete.name }),
       });
 
       if (page > 1 && characters.length === 1) setPage(page - 1);
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Erro ao excluir personagem",
-        description: error instanceof Error ? error.message : "Erro inesperado",
+        title: t("characters.deleteError"),
+        description:
+          error instanceof Error ? error.message : t("common.unexpected"),
       });
     } finally {
       setDeleteDialogOpen(false);
@@ -87,16 +88,18 @@ const Characters = () => {
   if (list.isError)
     return (
       <>
-        <Button onClick={handleLogout}>Sair</Button>
-        <Button onClick={() => list.refetch()}>
-          Falha ao carregar. Tentar novamente
-        </Button>
+        <Button onClick={handleLogout}>{t("auth.logout")}</Button>
+        <Button onClick={() => list.refetch()}>{t("characters.retry")}</Button>
       </>
     );
   if (list.isPending) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-primary"></div>
+        <div
+          role="status"
+          aria-label={t("common.loading")}
+          className="animate-spin rounded-full h-12 w-12 border-t-2 border-primary"
+        ></div>
       </div>
     );
   }
@@ -105,10 +108,10 @@ const Characters = () => {
     <>
       <div
         className="min-h-screen flex flex-col items-center justify-center px-4 py-24 relative bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url(${dungeonBg})` }}
+        style={{ backgroundImage: `url("${dungeonBg}")` }}
       >
         {/* Overlay escuro para melhorar legibilidade */}
-        <div className="absolute inset-0 bg-background/80" />
+        <div className="absolute inset-0 bg-background/70" />
 
         {/* Botão de Logout */}
         <Button
@@ -117,16 +120,21 @@ const Characters = () => {
           className="absolute top-6 right-6 gap-2 text-muted-foreground hover:text-foreground z-10"
         >
           <LogOut className="h-4 w-4" />
-          Sair
+          {t("auth.logout")}
         </Button>
 
         {/* Título */}
         <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-16 text-center z-10">
-          Quem vai partir em uma aventura?
+          {t("characters.question")}
         </h1>
 
         {/* Avatares dos Personagens */}
         <div className="flex flex-wrap items-center justify-center gap-8 mb-12 max-w-4xl z-10">
+          {!characters.length && (
+            <p role="status" className="text-center text-muted-foreground">
+              {t("characters.empty")}
+            </p>
+          )}
           {characters.map((character) => (
             <div
               key={character._id}
@@ -159,7 +167,9 @@ const Characters = () => {
                   <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 flex gap-2">
                     <Button
                       size="icon"
-                      aria-label={"Editar " + character.name}
+                      aria-label={t("characters.edit", {
+                        name: character.name,
+                      })}
                       variant="secondary"
                       className="h-8 w-8 rounded-full"
                       onClick={() => handleSelectCharacter(character._id)}
@@ -168,7 +178,9 @@ const Characters = () => {
                     </Button>
                     <Button
                       size="icon"
-                      aria-label={"Excluir " + character.name}
+                      aria-label={t("characters.deleteName", {
+                        name: character.name,
+                      })}
                       variant="destructive"
                       className="h-8 w-8 rounded-full"
                       onClick={() => openDeleteDialog(character)}
@@ -188,26 +200,26 @@ const Characters = () => {
           {/* Botão Adicionar Novo */}
           <div className="flex flex-col items-center gap-3 group">
             <button
-              aria-label="Adicionar Novo"
+              aria-label={t("characters.new")}
               className="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-dashed border-border hover:border-primary transition-all duration-300 flex items-center justify-center cursor-pointer bg-card/50 hover:bg-card"
               onClick={handleNewCharacter}
             >
               <Plus className="h-12 w-12 text-muted-foreground group-hover:text-primary transition-colors" />
             </button>
             <span className="text-muted-foreground font-medium text-lg">
-              Adicionar Novo
+              {t("characters.new")}
             </span>
           </div>
         </div>
 
         {page > 1 && (
           <Button className="z-10" onClick={() => setPage(page - 1)}>
-            Anterior
+            {t("common.previous")}
           </Button>
         )}
         {list.data.more && (
           <Button className="z-10" onClick={() => setPage(page + 1)}>
-            Próxima
+            {t("common.next")}
           </Button>
         )}
         <Button
@@ -216,7 +228,7 @@ const Characters = () => {
           onClick={() => setManagingMode(!managingMode)}
           className="px-8 z-10"
         >
-          {managingMode ? "CONCLUIR" : "GERENCIAR PERFIS"}
+          {managingMode ? t("characters.done") : t("characters.manage")}
         </Button>
       </div>
 
@@ -224,20 +236,18 @@ const Characters = () => {
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir Personagem</AlertDialogTitle>
+            <AlertDialogTitle>{t("characters.confirm")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja excluir{" "}
-              <strong>{characterToDelete?.name}</strong>? Esta ação não pode ser
-              desfeita.
+              {t("characters.warning", { name: characterToDelete?.name })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteCharacter}
               className="bg-destructive hover:bg-destructive/90"
             >
-              Excluir
+              {t("characters.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

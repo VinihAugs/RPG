@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import type { Character, CharacterPatch } from "../../lib/api";
 import { Button } from "../ui/button";
@@ -9,15 +10,17 @@ type Props = {
   save: (value: CharacterPatch) => void;
   busy: boolean;
 };
-const labels = {
-  strength: "Força",
-  dexterity: "Destreza",
-  constitution: "Constituição",
-  intelligence: "Inteligência",
-  wisdom: "Sabedoria",
-  charisma: "Carisma",
-};
+
 export default function Editor({ kind, character: c, save, busy }: Props) {
+  const { t, i18n } = useTranslation();
+  const labels = {
+    strength: t("sheet.strength"),
+    dexterity: t("sheet.dexterity"),
+    constitution: t("sheet.constitution"),
+    intelligence: t("sheet.intelligence"),
+    wisdom: t("sheet.wisdom"),
+    charisma: t("sheet.charisma"),
+  };
   type Row = { name: string; description?: string } & (
     { type?: string; quantity: number } | { level: number; prepared: boolean }
   );
@@ -38,12 +41,12 @@ export default function Editor({ kind, character: c, save, busy }: Props) {
   );
   const stats = kind === "stats";
   const title = stats
-    ? "Editar ficha"
+    ? t("sheet.edit")
     : kind === "notes"
-      ? "Anotações"
+      ? t("sheet.notes")
       : kind === "equipment"
-        ? "Equipamentos"
-        : "Magias";
+        ? t("sheet.equipment")
+        : t("sheet.spells");
   const form = (
     <form
       className="bg-card border rounded-lg p-4 space-y-4 mb-4"
@@ -71,12 +74,23 @@ export default function Editor({ kind, character: c, save, busy }: Props) {
     >
       {stats ? (
         <div className="grid gap-3 sm:grid-cols-3">
+          {c.updatedAt && (
+            <p className="sm:col-span-3 text-muted-foreground">
+              {t("sheet.updated")}{" "}
+              <time dateTime={c.updatedAt}>
+                {new Intl.DateTimeFormat(i18n.language, {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                }).format(new Date(c.updatedAt))}
+              </time>
+            </p>
+          )}
           <label>
-            Nome
+            {t("common.name")}
             <Input name="name" defaultValue={c.name} maxLength={50} required />
           </label>
           <label>
-            Nível
+            {t("sheet.level")}
             <Input
               type="number"
               name="level"
@@ -87,7 +101,7 @@ export default function Editor({ kind, character: c, save, busy }: Props) {
             />
           </label>
           <label>
-            Experiência
+            {t("sheet.xp")}
             <Input
               type="number"
               name="experience"
@@ -98,7 +112,7 @@ export default function Editor({ kind, character: c, save, busy }: Props) {
             />
           </label>
           <label>
-            Vida atual
+            {t("sheet.current")}
             <Input
               type="number"
               name="hp"
@@ -134,6 +148,9 @@ export default function Editor({ kind, character: c, save, busy }: Props) {
         </label>
       ) : (
         <>
+          {!rows.length && (
+            <p className="text-muted-foreground">{t("sheet.empty")}</p>
+          )}
           {rows.map((row, index) => {
             const update = (value: Partial<typeof row>) =>
               set(
@@ -147,7 +164,7 @@ export default function Editor({ kind, character: c, save, busy }: Props) {
                   {title} {index + 1}
                 </legend>
                 <label>
-                  Nome
+                  {t("common.name")}
                   <Input
                     required
                     maxLength={50}
@@ -158,7 +175,7 @@ export default function Editor({ kind, character: c, save, busy }: Props) {
                 {"quantity" in row ? (
                   <>
                     <label>
-                      Quantidade
+                      {t("sheet.quantity")}
                       <Input
                         type="number"
                         min={1}
@@ -169,7 +186,7 @@ export default function Editor({ kind, character: c, save, busy }: Props) {
                       />
                     </label>
                     <label>
-                      Tipo
+                      {t("sheet.type")}
                       <Input
                         maxLength={50}
                         value={row.type ?? ""}
@@ -182,7 +199,7 @@ export default function Editor({ kind, character: c, save, busy }: Props) {
                 ) : (
                   <>
                     <label>
-                      Círculo
+                      {t("sheet.spellLevel")}
                       <Input
                         required
                         type="number"
@@ -198,12 +215,12 @@ export default function Editor({ kind, character: c, save, busy }: Props) {
                         checked={row.prepared}
                         onChange={(e) => update({ prepared: e.target.checked })}
                       />{" "}
-                      Preparada
+                      {t("sheet.prepared")}
                     </label>
                   </>
                 )}
                 <label>
-                  Descrição
+                  {t("sheet.description")}
                   <Input
                     maxLength={1000}
                     value={row.description ?? ""}
@@ -215,7 +232,7 @@ export default function Editor({ kind, character: c, save, busy }: Props) {
                   type="button"
                   onClick={() => set(rows.filter((_, i) => index !== i))}
                 >
-                  Remover da lista
+                  {t("sheet.remove")}
                 </Button>
               </fieldset>
             );
@@ -234,12 +251,12 @@ export default function Editor({ kind, character: c, save, busy }: Props) {
               ])
             }
           >
-            Adicionar
+            {t("common.add")}
           </Button>
         </>
       )}
       <Button disabled={busy} type="submit">
-        Salvar
+        {t("common.save")}
       </Button>
     </form>
   );

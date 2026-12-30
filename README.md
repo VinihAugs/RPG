@@ -1,12 +1,16 @@
 # Arcane Registry
 
-[Português brasileiro](README.pt-BR.md)
+[Português brasileiro](README.pt-BR.md) · [日本語](README.ja.md)
 
-Keep character sheets between tabletop sessions. Create a character, update health and attributes, track items and prepared spells, save notes and roll dice from the sheet. Each player signs in separately. The interface is in Brazilian Portuguese.
+[Audit](docs/AUDIT.pt-BR.md) · [Deployment](DEPLOY_GUIDE.md) · [Google](GOOGLE_OAUTH_SETUP.md) · [Licenses](THIRD_PARTY_NOTICES.md)
 
-![Character sheet](docs/screens/sheet.png)
+Keep character sheets between tabletop sessions. Create a character, update health and attributes, track items and prepared spells, save notes and roll dice from the sheet. Each player signs in separately.
 
-[Sign in](docs/screens/login.png) · [Characters](docs/screens/characters.png) · [Dice](docs/screens/dice.png) · [Mobile](docs/screens/mobile.png)
+The interface supports Brazilian Portuguese, English and Japanese. The top selector defaults to the browser language with a pt-BR fallback. Only the language preference goes into localStorage. i18next and react-i18next load local catalogs. Domain IDs map existing Portuguese database values to localized labels. Player names, equipment, spells and notes are unchanged.
+
+![Character sheet](docs/screens/en/sheet.png)
+
+[Sign in](docs/screens/en/login.png) · [Characters](docs/screens/en/characters.png) · [Dice](docs/screens/en/dice.png) · [Mobile](docs/screens/en/mobile.png)
 
 ## Run locally
 
@@ -18,7 +22,7 @@ node -e "const fs=require('node:fs');for(const app of ['frontend','backend']){co
 npm run dev
 ~~~
 
-The command creates new environment files once and refuses to overwrite existing files. Open [the app](http://127.0.0.1:8080/auth), choose Cadastro, register a fictional account and click Adicionar Novo. No seed or Google account is required. Use GERENCIAR PERFIS to delete a character.
+The command creates new environment files once and refuses to overwrite existing files. Open [the app](http://127.0.0.1:8080/auth), select English and choose Register, register a fictional account and click Add character. No seed or Google account is required. Use MANAGE CHARACTERS to delete a character.
 
 | Variable | Scope and purpose |
 |---|---|
@@ -76,10 +80,12 @@ npm audit
 
 tests/ uses Node, Supertest, disposable MongoDB, Playwright and axe. The first run downloads MongoDB unless MONGOMS_SYSTEM_BINARY points to an installed executable. Tests create their own URI and secrets. SCREENSHOTS=1 refreshes docs/screens. GitHub Actions runs these checks on pushes and pull requests.
 
-Use npm run dev:frontend or npm run dev:backend independently. Deploy apps/frontend/dist on static hosting with SPA fallback. Run npm start at the root for the API. Route /api before the fallback, terminate TLS, protect static assets with a CSP and monitor GET /api/health. The API ignores forwarded IPs by default. Configure only known proxies before relying on IP limits. Limits are per process. Multiple replicas need a shared store.
+Use npm run dev:frontend or npm run dev:backend independently. Deploy apps/frontend/dist on static hosting with SPA fallback. Run npm start at the root for the API. For same-origin hosting, route /api before the fallback, terminate TLS, protect static assets with a CSP and monitor GET /api/health. The API ignores forwarded IPs by default. Configure only known proxies before relying on IP limits. Limits are per process. Multiple replicas need a shared store.
 
-## Roadmap and credits
+Playwright covers three languages at two viewport sizes. Google tests use local tokens and mock key delivery. Real provider verification requires staging credentials.
 
-Next steps include a manual accessibility review, English localization with stable domain IDs and verification of asset provenance before public distribution. Keep user-authored text unchanged.
+## Deployment and credits
 
-Original project by Vinicius, with AI-assisted maintenance. [MIT](LICENSE) · [Lucide](https://lucide.dev/license) · [shadcn/ui](https://github.com/shadcn-ui/ui/blob/main/LICENSE.md). The code license does not establish rights to the existing artwork or RPG text. Review the [official SRD](https://www.dndbeyond.com/srd) and its attribution terms before reusing content. No affiliation with Wizards of the Coast.
+The documented setup uses Vercel for the SPA, Render for the API and Atlas for an isolated database. Configure VITE_API_URL for the frontend. TRUST_PROXY_HOPS on the server defaults to 0. Change it only after verifying the proxy topology. See the [deployment guide](DEPLOY_GUIDE.md). No production URL is confirmed.
+
+Next steps include physical device testing, Japanese editorial review and clearance for optional catalog data. Original project by Vinicius with AI-assisted maintenance. [MIT](LICENSE) applies to the project code. See [SRD, illustration and component notices](THIRD_PARTY_NOTICES.md).

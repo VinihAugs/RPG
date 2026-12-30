@@ -1,8 +1,12 @@
 # Arcane Registry
 
-[English](README.md)
+[English](README.md) · [日本語](README.ja.md)
 
-Guarde as fichas entre sessões de RPG. Crie personagens, atualize vida e atributos, gerencie itens e magias preparadas, salve notas e role dados na ficha. Cada jogador entra com sua conta. A interface está em português brasileiro.
+[Auditoria](docs/AUDIT.pt-BR.md) · [Deploy](DEPLOY_GUIDE.md) · [Google](GOOGLE_OAUTH_SETUP.md) · [Licenças](THIRD_PARTY_NOTICES.md)
+
+Guarde as fichas entre sessões de RPG. Crie personagens, atualize vida e atributos, gerencie itens e magias preparadas, salve notas e role dados na ficha. Cada jogador entra com sua conta.
+
+A interface inclui português brasileiro, inglês e japonês. O seletor no topo usa o idioma inicial do navegador, com fallback pt-BR, e salva somente a preferência de idioma em localStorage. i18next e react-i18next carregam os catálogos locais. Identificadores de domínio mapeiam os valores antigos em português sem alterar o banco. Nomes, itens, magias e notas dos jogadores permanecem intactos.
 
 ![Ficha](docs/screens/sheet.png)
 
@@ -18,7 +22,7 @@ node -e "const fs=require('node:fs');for(const app of ['frontend','backend']){co
 npm run dev
 ~~~
 
-O comando cria os arquivos de ambiente uma vez e recusa sobrescrever arquivos existentes. Abra [a aplicação](http://127.0.0.1:8080/auth), escolha Cadastro, registre uma conta fictícia e clique em Adicionar Novo. A demonstração dispensa seed e conta Google. Use GERENCIAR PERFIS para excluir uma ficha.
+O comando cria os arquivos de ambiente uma vez e recusa sobrescrever arquivos existentes. Abra [a aplicação](http://127.0.0.1:8080/auth), selecione Português (BR) e escolha Cadastro, registre uma conta fictícia e clique em Adicionar Novo. A demonstração dispensa seed e conta Google. Use GERENCIAR PERFIS para excluir uma ficha.
 
 | Variável | Escopo e uso |
 |---|---|
@@ -76,10 +80,12 @@ npm audit
 
 tests/ usa Node, Supertest, MongoDB descartável, Playwright e axe. A primeira execução baixa MongoDB salvo se MONGOMS_SYSTEM_BINARY indicar um executável instalado. Os testes criam URI e segredos próprios. SCREENSHOTS=1 atualiza docs/screens. GitHub Actions executa as verificações em pushes e pull requests.
 
-Use npm run dev:frontend ou npm run dev:backend separadamente. Publique apps/frontend/dist em hospedagem estática com fallback da SPA. Execute npm start na raiz para a API. Encaminhe /api antes do fallback, termine TLS, proteja a SPA com CSP e monitore GET /api/health. A API ignora IPs encaminhados por padrão. Configure apenas proxies conhecidos antes de depender dos limites por IP. Os limites são por processo. Múltiplas réplicas precisam de armazenamento compartilhado.
+Use npm run dev:frontend ou npm run dev:backend separadamente. Publique apps/frontend/dist em hospedagem estática com fallback da SPA. Execute npm start na raiz para a API. Na mesma origem, encaminhe /api antes do fallback, termine TLS, proteja a SPA com CSP e monitore GET /api/health. A API ignora IPs encaminhados por padrão. Configure apenas proxies conhecidos antes de depender dos limites por IP. Os limites são por processo. Múltiplas réplicas precisam de armazenamento compartilhado.
 
-## Próximos passos e créditos
+O fluxo Playwright usa três idiomas e dois tamanhos de tela. Os testes Google usam tokens locais e chaves simuladas. A validação com o provedor real depende de credenciais de homologação.
 
-Próximos passos incluem revisão manual de acessibilidade, localização em inglês com IDs de domínio estáveis e verificação da procedência dos assets antes da distribuição pública. Preserve o texto criado pelos jogadores.
+## Publicação e créditos
 
-Projeto original de Vinicius, com manutenção assistida por IA. [MIT](LICENSE) · [Lucide](https://lucide.dev/license) · [shadcn/ui](https://github.com/shadcn-ui/ui/blob/main/LICENSE.md). A licença do código não comprova direitos sobre as ilustrações ou textos de RPG existentes. Consulte o [SRD oficial](https://www.dndbeyond.com/srd) e suas exigências de atribuição antes de reutilizar conteúdo. Sem vínculo com a Wizards of the Coast.
+O cenário documentado usa Vercel para a SPA, Render para a API e Atlas para uma base isolada. Configure VITE_API_URL no frontend. TRUST_PROXY_HOPS no backend começa em 0. Só altere após verificar a topologia. Consulte o [guia completo](DEPLOY_GUIDE.md). Não há URL de produção confirmada.
+
+Próximos passos incluem validação em dispositivos físicos, revisão editorial japonesa e autorização dos dados opcionais de catálogo. Projeto de Vinicius com manutenção assistida por IA. [MIT](LICENSE) para o código do projeto. Veja [atribuições do SRD, ilustrações e componentes](THIRD_PARTY_NOTICES.md).

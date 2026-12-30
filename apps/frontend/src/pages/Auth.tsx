@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, TokenManager, GoogleAuthData } from "../lib/api";
@@ -19,10 +20,11 @@ import {
 import { Label } from "../components/ui/label";
 import { useToast } from "../hooks/use-toast";
 import { useGoogleAuth } from "../hooks/useGoogleAuth";
-import heroBg from "../assets/hero-bg.jpg";
+import heroBg from "../assets/citadel.svg?no-inline";
 import { Loader2, Sparkles } from "lucide-react";
 
 const Auth = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
@@ -37,16 +39,17 @@ const Auth = () => {
       await api.loginWithGoogle(googleData);
 
       toast({
-        title: "Login realizado!",
-        description: "Bem-vindo ao Arcane Registry!",
+        title: t("auth.logged"),
+        description: t("auth.welcome"),
       });
 
       navigate("/characters");
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Erro no login",
-        description: error instanceof Error ? error.message : "Erro inesperado",
+        title: t("auth.loginError"),
+        description:
+          error instanceof Error ? error.message : t("common.unexpected"),
       });
     } finally {
       setLoading(false);
@@ -64,6 +67,13 @@ const Auth = () => {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (
+      password.trim().length < 10 ||
+      new TextEncoder().encode(password).length > 72
+    ) {
+      toast({ variant: "destructive", title: t("auth.policy") });
+      return;
+    }
     setLoading(true);
 
     try {
@@ -74,16 +84,17 @@ const Auth = () => {
       });
 
       toast({
-        title: "Cadastro realizado!",
-        description: "Sua conta foi criada com sucesso.",
+        title: t("auth.registered"),
+        description: t("auth.ready"),
       });
 
       navigate("/characters");
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Erro no cadastro",
-        description: error instanceof Error ? error.message : "Erro inesperado",
+        title: t("auth.regError"),
+        description:
+          error instanceof Error ? error.message : t("common.unexpected"),
       });
     } finally {
       setLoading(false);
@@ -101,16 +112,17 @@ const Auth = () => {
       });
 
       toast({
-        title: "Bem-vindo!",
-        description: "Login realizado com sucesso.",
+        title: t("auth.hello"),
+        description: t("auth.success"),
       });
 
       navigate("/characters");
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Erro no login",
-        description: error instanceof Error ? error.message : "Erro inesperado",
+        title: t("auth.loginError"),
+        description:
+          error instanceof Error ? error.message : t("common.unexpected"),
       });
     } finally {
       setLoading(false);
@@ -122,8 +134,8 @@ const Auth = () => {
       <div
         className="absolute inset-0 bg-cover bg-center"
         style={{
-          backgroundImage: `url(${heroBg})`,
-          filter: "brightness(0.4) blur(2px)",
+          backgroundImage: `url("${heroBg}")`,
+          filter: "brightness(0.64) blur(1px)",
         }}
       />
 
@@ -140,24 +152,24 @@ const Auth = () => {
               Arcane Registry
             </CardTitle>
             <CardDescription className="text-muted-foreground">
-              Gerencie suas fichas de aventuras épicas
+              {t("auth.tagline")}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="login" className="w-full">
               <TabsList className="grid w-full grid-cols-2 mb-4">
-                <TabsTrigger value="login">Login</TabsTrigger>
-                <TabsTrigger value="signup">Cadastro</TabsTrigger>
+                <TabsTrigger value="login">{t("auth.login")}</TabsTrigger>
+                <TabsTrigger value="signup">{t("auth.signup")}</TabsTrigger>
               </TabsList>
 
               <TabsContent value="login">
                 <form onSubmit={handleSignIn} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="login-email">Email</Label>
+                    <Label htmlFor="login-email">{t("auth.email")}</Label>
                     <Input
                       id="login-email"
                       type="email"
-                      placeholder="seu@email.com"
+                      placeholder="name@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
@@ -166,7 +178,7 @@ const Auth = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="login-password">Senha</Label>
+                    <Label htmlFor="login-password">{t("auth.password")}</Label>
                     <Input
                       id="login-password"
                       type="password"
@@ -182,7 +194,7 @@ const Auth = () => {
                     {loading && (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     )}
-                    Entrar
+                    {t("auth.enter")}
                   </Button>
                 </form>
               </TabsContent>
@@ -190,11 +202,11 @@ const Auth = () => {
               <TabsContent value="signup">
                 <form onSubmit={handleSignUp} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="signup-name">Nome</Label>
+                    <Label htmlFor="signup-name">{t("common.name")}</Label>
                     <Input
                       id="signup-name"
                       type="text"
-                      placeholder="Seu nome"
+                      placeholder={t("auth.yourName")}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
@@ -203,11 +215,11 @@ const Auth = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="signup-email">Email</Label>
+                    <Label htmlFor="signup-email">{t("auth.email")}</Label>
                     <Input
                       id="signup-email"
                       type="email"
-                      placeholder="seu@email.com"
+                      placeholder="name@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
@@ -216,7 +228,9 @@ const Auth = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="signup-password">Senha</Label>
+                    <Label htmlFor="signup-password">
+                      {t("auth.password")}
+                    </Label>
                     <Input
                       id="signup-password"
                       minLength={10}
@@ -229,15 +243,13 @@ const Auth = () => {
                       disabled={loading}
                       autoComplete="new-password"
                     />{" "}
-                    <small id="policy">
-                      Mínimo de 10 caracteres e máximo de 72 bytes.
-                    </small>
+                    <small id="policy">{t("auth.policy")}</small>
                   </div>
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading && (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     )}
-                    Criar Conta
+                    {t("auth.register")}
                   </Button>
                 </form>
               </TabsContent>
@@ -250,7 +262,7 @@ const Auth = () => {
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
                     <span className="bg-card/90 px-2 text-muted-foreground">
-                      Ou continue com
+                      {t("auth.other")}
                     </span>
                   </div>
                 </div>
@@ -259,7 +271,7 @@ const Auth = () => {
                 <div className="space-y-4">
                   <div id="google-signin-button" className="w-full"></div>
                 </div>
-                {failed && <p role="alert">Google indisponível</p>}
+                {failed && <p role="alert">{t("auth.googleFail")}</p>}
               </>
             )}{" "}
           </CardContent>

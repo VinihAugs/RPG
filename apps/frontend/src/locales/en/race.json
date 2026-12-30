@@ -1,0 +1,11 @@
+{
+  "human": "Human",
+  "elf": "Elf",
+  "dwarf": "Dwarf",
+  "halfling": "Halfling",
+  "dragonborn": "Dragonborn",
+  "gnome": "Gnome",
+  "halfElf": "Half-elf",
+  "halfOrc": "Half-orc",
+  "tiefling": "Tiefling"
+}

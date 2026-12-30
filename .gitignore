@@ -119,6 +119,3 @@ env.txt
 test-results/
 playwright-report/
 data-export.json
-
-# Local review notes
-/docs/AUDIT.pt-BR.md

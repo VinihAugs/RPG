@@ -4,23 +4,27 @@ module.exports = defineConfig({
   testDir: "./tests",
   testMatch: "**/*.spec.cjs",
   workers: 1,
-  timeout: 90000,
+  timeout: 120000,
   use: {
     baseURL: "http://127.0.0.1:4180",
     channel: process.env.PW_CHANNEL || undefined,
     reducedMotion: "reduce",
   },
-  projects: [
-    { name: "desktop", use: { viewport: { width: 1366, height: 860 } } },
+  projects: ["pt-BR", "en", "ja"].flatMap((locale) => [
     {
-      name: "mobile",
+      name: locale + "-desktop",
+      use: { locale, viewport: { width: 1366, height: 860 } },
+    },
+    {
+      name: locale + "-mobile",
       use: {
+        locale,
         viewport: { width: 390, height: 844 },
         isMobile: true,
         hasTouch: true,
       },
     },
-  ],
+  ]),
   webServer: [
     {
       command: "node tests/start.cjs",

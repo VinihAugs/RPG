@@ -1,28 +1,30 @@
-export const races = [
-  "Humano",
-  "Elfo",
-  "Anão",
-  "Halfling",
-  "Draconato",
-  "Gnomo",
-  "Meio-Elfo",
-  "Meio-Orc",
-  "Tiefling",
-];
-export const classes = [
-  "Bárbaro",
-  "Bardo",
-  "Clérigo",
-  "Druida",
-  "Guerreiro",
-  "Monge",
-  "Paladino",
-  "Patrulheiro",
-  "Ladino",
-  "Feiticeiro",
-  "Bruxo",
-  "Mago",
-];
+export const raceIds = {
+  human: "Humano",
+  elf: "Elfo",
+  dwarf: "Anão",
+  halfling: "Halfling",
+  dragonborn: "Draconato",
+  gnome: "Gnomo",
+  halfElf: "Meio-Elfo",
+  halfOrc: "Meio-Orc",
+  tiefling: "Tiefling",
+};
+export const classIds = {
+  barbarian: "Bárbaro",
+  bard: "Bardo",
+  cleric: "Clérigo",
+  druid: "Druida",
+  fighter: "Guerreiro",
+  monk: "Monge",
+  paladin: "Paladino",
+  ranger: "Patrulheiro",
+  rogue: "Ladino",
+  sorcerer: "Feiticeiro",
+  warlock: "Bruxo",
+  wizard: "Mago",
+};
+export const races = Object.values(raceIds);
+export const classes = Object.values(classIds);
 /** @param {number} value */
 export const modifier = (value) => Math.floor((value - 10) / 2);
 /** @param {string} type @param {{constitution:number,dexterity:number}} attributes */

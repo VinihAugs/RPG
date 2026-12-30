@@ -19,7 +19,16 @@ function createApp(env) {
     (env.NODE_ENV === "production" && !origin.startsWith("https://"))
   )
     throw Error("Configuração inválida");
+  if (
+    googleId &&
+    !/^\d+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(googleId)
+  )
+    throw Error("Google client ID inválido");
+  const hops = env.TRUST_PROXY_HOPS || "0";
+  if (!/^[0-3]$/.test(hops)) throw Error("Proxy inválido");
   const app = express();
+  if (hops !== "0") app.set("trust proxy", Number(hops));
+
   Object.assign(app.locals, { secret, googleId });
   app.use(require("helmet")());
   app.use((req, res, next) => {
@@ -29,12 +38,17 @@ function createApp(env) {
     next();
   });
   app.use(require("cors")({ origin }));
-  const limit = (limit) =>
+  const limit = (limit, skipSuccessfulRequests = false) =>
     rateLimit({
       windowMs: 60000,
+      skipSuccessfulRequests,
       limit,
       message: { message: "Aguarde antes de tentar novamente" },
     });
+  app.get("/api/health", (req, res) => {
+    const ok = mongoose.connection.readyState === 1;
+    res.status(ok ? 200 : 503).json({ ok });
+  });
   app.use(limit(150));
   app.use(
     [
@@ -43,7 +57,7 @@ function createApp(env) {
       "/api/auth/google",
       "/api/auth/change-password",
     ],
-    limit(12),
+    limit(12, true),
   );
   app.use((req, res, next) => {
     if (["POST", "PUT"].includes(req.method) && !req.is("application/json"))
@@ -64,10 +78,7 @@ function createApp(env) {
       },
     }),
   );
-  app.get("/api/health", (req, res) => {
-    const ok = mongoose.connection.readyState === 1;
-    res.status(ok ? 200 : 503).json({ ok });
-  });
+
   for (const route of [
     "auth",
     "characters",
@@ -94,17 +105,15 @@ function createApp(env) {
           : [400, 413, 415].includes(err.status)
             ? err.status
             : 500;
-    res
-      .status(code)
-      .json({
-        message:
-          {
-            400: "Dados inválidos",
-            409: "Conflito de dados",
-            413: "Corpo muito grande",
-            415: "Formato inválido",
-          }[code] || "Erro interno",
-      });
+    res.status(code).json({
+      message:
+        {
+          400: "Dados inválidos",
+          409: "Conflito de dados",
+          413: "Corpo muito grande",
+          415: "Formato inválido",
+        }[code] || "Erro interno",
+    });
   });
   return app;
 }

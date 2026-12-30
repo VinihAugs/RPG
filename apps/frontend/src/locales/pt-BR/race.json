@@ -1,0 +1,11 @@
+{
+  "human": "Humano",
+  "elf": "Elfo",
+  "dwarf": "Anão",
+  "halfling": "Halfling",
+  "dragonborn": "Draconato",
+  "gnome": "Gnomo",
+  "halfElf": "Meio-Elfo",
+  "halfOrc": "Meio-Orc",
+  "tiefling": "Tiefling"
+}

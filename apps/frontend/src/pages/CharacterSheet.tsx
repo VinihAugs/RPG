@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { term, number } from "@/i18n";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "../lib/query";
 import Editor from "../components/character/Editor";
@@ -24,6 +26,7 @@ import CharacterCreationForm from "../components/character/CharacterCreationForm
 import DiceRoller from "../components/DiceRoller";
 
 const CharacterSheet = () => {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -43,7 +46,7 @@ const CharacterSheet = () => {
         predicate: (q) =>
           q.queryKey[0] === "characters" && typeof q.queryKey[1] === "number",
       });
-      toast({ title: "Ficha salva" });
+      toast({ title: t("sheet.saved") });
     },
     onError: (error) => toast({ variant: "destructive", title: error.message }),
   });
@@ -66,13 +69,17 @@ const CharacterSheet = () => {
   if (query.isError)
     return (
       <Button onClick={() => navigate("/characters")}>
-        Ficha indisponível. Voltar
+        {t("sheet.unavailable")}
       </Button>
     );
   if (query.isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-primary"></div>
+        <div
+          role="status"
+          aria-label={t("common.loading")}
+          className="animate-spin rounded-full h-12 w-12 border-t-2 border-primary"
+        ></div>
       </div>
     );
   }
@@ -87,16 +94,14 @@ const CharacterSheet = () => {
             className="mb-6"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Voltar
+            {t("common.back")}
           </Button>
 
           <div className="mb-6">
             <h1 className="text-3xl font-bold bg-gradient-mystical bg-clip-text text-transparent mb-2">
-              Criar Novo Personagem
+              {t("characters.newTitle")}
             </h1>
-            <p className="text-muted-foreground">
-              Preencha os dados básicos para criar sua ficha de D&D 5e
-            </p>
+            <p className="text-muted-foreground">{t("characters.newHint")}</p>
           </div>
 
           <CharacterCreationForm />
@@ -117,14 +122,16 @@ const CharacterSheet = () => {
                 size="sm"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Voltar
+                {t("common.back")}
               </Button>
               <div>
                 <h1 className="break-all text-2xl font-bold text-foreground">
                   {character.name}
                 </h1>
                 <p className="text-sm text-muted-foreground">
-                  {character.race} • {character.class} • Nível {character.level}
+                  {term("race", character.race)} •{" "}
+                  {term("class", character.class)} • {t("sheet.level")}{" "}
+                  {number(character.level)}
                 </p>
               </div>
             </div>
@@ -134,7 +141,7 @@ const CharacterSheet = () => {
               variant={showDiceRoller ? "default" : "outline"}
             >
               <Dices className="mr-2 h-4 w-4" />
-              Dados
+              {t("sheet.dice")}
             </Button>
           </div>
         </div>
@@ -149,10 +156,10 @@ const CharacterSheet = () => {
 
         <Tabs defaultValue="stats" className="w-full">
           <TabsList className="grid w-full h-auto grid-cols-2 sm:grid-cols-4 mb-6">
-            <TabsTrigger value="stats">Status</TabsTrigger>
-            <TabsTrigger value="equipment">Equipamentos</TabsTrigger>
-            <TabsTrigger value="spells">Magias</TabsTrigger>
-            <TabsTrigger value="notes">Anotações</TabsTrigger>
+            <TabsTrigger value="stats">{t("sheet.stats")}</TabsTrigger>
+            <TabsTrigger value="equipment">{t("sheet.equipment")}</TabsTrigger>
+            <TabsTrigger value="spells">{t("sheet.spells")}</TabsTrigger>
+            <TabsTrigger value="notes">{t("sheet.notes")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="stats">

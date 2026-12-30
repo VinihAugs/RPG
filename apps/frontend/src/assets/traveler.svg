@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><radialGradient id="night"><stop stop-color="#c988fe"/><stop offset="1" stop-color="#351252"/></radialGradient></defs>
+<circle cx="100" cy="100" r="100" fill="url(#night)"/>
+<circle cx="100" cy="100" r="80" fill="none" stroke="#ffd991" stroke-width="2"/>
+<path fill="#100e25" d="M0 184L63 132 47 106Q65 41 100 24Q138 45 153 106L137 132 200 184V200H0Z"/>
+<path fill="#693d96" d="M12 180L62 131 46 106Q65 41 100 24Q79 55 73 78L101 57Q62 97 64 108L91 151 61 139Z"/>
+<path fill="#291446" d="M188 180L138 131 154 106Q135 41 100 24L122 71 101 57 140 109 110 151 139 139Z"/>
+<path fill="none" stroke="#ffd991" stroke-width="3" d="M46 107L100 59 154 107M52 144L100 166 148 144"/>
+<path fill="#ffdf86" d="M71 99L94 107 84 111Z M129 99L106 107 116 111Z M100 148L111 165 100 184 89 165Z M32 56L35 67 44 70 35 73 32 84 29 73 20 70 29 67Z M161 39L165 51 175 54 165 57 161 69 157 57 147 54 157 51Z"/>
+</svg>

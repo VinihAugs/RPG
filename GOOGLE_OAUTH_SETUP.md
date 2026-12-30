@@ -1,1 +1,16 @@
-See [README](README.md).
+# Google Identity Services
+
+O botão oficial usa popup e callback JavaScript. O navegador envia somente credential em JSON para POST /api/auth/google. O backend usa OAuth2Client.verifyIdToken, verifica a audiência configurada, assinatura, emissor, expiração, sub, endereço e email_verified. A chave da conta é o sub. Se um e-mail já pertencer a outra identidade, o login é recusado. Não há vínculo automático nem alteração automática do e-mail salvo. Sem configuração, o botão fica oculto e a API retorna 503 nessa rota. Cadastro e senha continuam disponíveis.
+
+## Configuração por ambiente
+
+1. Em [Google Cloud Console](https://console.cloud.google.com/auth/clients) escolha um projeto. Em Google Auth Platform → Branding preencha nome, suporte, contato do desenvolvedor e os dados de domínio exigidos para publicação. Em Audience configure o público e, se aplicável, os usuários de teste. Use apenas o login básico, sem APIs de dados adicionais.
+2. Clients → Create client → Web application. Use clientes separados para desenvolvimento e produção. Em Authorized JavaScript origins adicione a origem exata da SPA. Para desenvolvimento com localhost use **http://localhost** e **http://localhost:8080**. Altere FRONTEND_URL para http://localhost:8080, inicie a SPA com **npm run dev -w apps/frontend -- --host localhost** e abra essa origem, não misture com 127.0.0.1. Ao testar via HTTP, configure o cabeçalho Referrer-Policy como no-referrer-when-downgrade no servidor local se houver bloqueio de referência. A API pode continuar em http://127.0.0.1:3001/api. Em produção use o domínio HTTPS definitivo da SPA. Não inclua /auth, /api, barra final ou wildcard.
+3. Deixe Authorized redirect URIs vazio para este fluxo. Não há endpoint de troca de código, segredo OAuth de navegador ou token de atualização. Confira [configuração oficial](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid) e [referência do botão](https://developers.google.com/identity/gsi/web/reference/js-reference).
+4. Copie o Client ID completo para **apps/backend/.env → GOOGLE_CLIENT_ID** e **apps/frontend/.env → VITE_GOOGLE_CLIENT_ID** ou para os painéis do [deploy](DEPLOY_GUIDE.md). Ambos precisam ser iguais e terminar em .apps.googleusercontent.com. Não use Client Secret. Reinicie a API e refaça o build da SPA. Verifique se a CSP permite o script, estilos, conexões e iframe do Google e se o popup pode comunicar-se com a página.
+
+## Testes
+
+O teste Supertest gera chaves RSA temporárias e assina fixtures. Simula a distribuição de chaves do Google e usa o verificador da biblioteca. Inclui assinatura incorreta, emissor e audiência errados, expiração, e-mail não verificado, colisões com conta local, novo usuário e retorno pelo mesmo sub. Isso não valida a emissão real pelo Google. Veja [verificação no servidor](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token).
+
+Em homologação, use contas de teste autorizadas. Abra o popup e cancele antes da confirmação. A tela deve permanecer sem sessão. Entre com conta nova, crie uma ficha, saia e entre com a mesma identidade para conferir a ficha. O logout local limpa o token e o cache e desativa a seleção automática quando disponível. A conta global do Google permanece conectada. Com outro endereço, cadastre primeiro uma senha local e confirme que o Google não assume a conta. Bloqueie o script do Google e valide a mensagem e o login local. Repita em mobile, inclusive com proteção contra rastreamento e FedCM. Não salve tokens em capturas ou logs.

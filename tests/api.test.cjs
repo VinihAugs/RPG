@@ -9,7 +9,7 @@ const secret = require("crypto").randomBytes(32).toString("hex");
 const config = {
   JWT_SECRET: secret,
   FRONTEND_URL: "http://localhost:8080",
-  GOOGLE_CLIENT_ID: "test",
+  GOOGLE_CLIENT_ID: "123-local.apps.googleusercontent.com",
 };
 test("configuração obrigatória", () => {
   assert.throws(() => createApp({ ...config, JWT_SECRET: "" }));
@@ -125,29 +125,71 @@ test("API com MongoDB temporário", async (t) => {
   assert.equal(healed.combat.armorClass, 12);
   await auth(api.delete(id)).expect(200);
   await auth(api.get(id)).expect(404);
-  await t.test("Google com verificador simulado", async (t) => {
-    const payload = {
-      aud: "test",
-      iss: "accounts.google.com",
-      sub: "123",
-      exp: Date.now() / 1000 + 60,
-      email: credentials.email,
-      email_verified: true,
-    };
-    t.mock.method(
-      require("google-auth-library").OAuth2Client.prototype,
-      "verifyIdToken",
-      async () => ({ getPayload: () => payload }),
-    );
-    const login = () =>
-      api.post("/api/auth/google").send({ credential: "mock" });
-    await login().expect(401);
-    payload.email = "google@example.org";
-    payload.email_verified = false;
-    await login().expect(401);
-    payload.email_verified = true;
-    await login().expect(200);
-  });
+  await t.test(
+    "Google: assinatura local e distribuição de chaves simulada",
+    async (t) => {
+      const { generateKeyPairSync } = require("node:crypto");
+      const keys = () => generateKeyPairSync("rsa", { modulusLength: 2048 });
+      const pair = keys();
+      const { OAuth2Client } = require("google-auth-library");
+      t.mock.method(
+        OAuth2Client.prototype,
+        "getFederatedSignonCertsAsync",
+        async () => ({
+          certs: {
+            fixture: pair.publicKey.export({ type: "spki", format: "pem" }),
+          },
+        }),
+      );
+      const google = request(createApp(config));
+      const claims = {
+        sub: "test-identity",
+        iss: "https://accounts.google.com",
+        email: "demo@example.org",
+        name: "ユナ",
+        email_verified: true,
+        aud: config.GOOGLE_CLIENT_ID,
+        exp: Math.floor(Date.now() / 1000) + 300,
+      };
+      function sign(changes, key = pair.privateKey) {
+        return jwt.sign({ ...claims, ...changes }, key, {
+          algorithm: "RS256",
+          keyid: "fixture",
+        });
+      }
+      const login = (credential) =>
+        google.post("/api/auth/google").send({ credential });
+      for (const invalid of [
+        { aud: "other" },
+        { iss: "https://example.org" },
+        { exp: 1 },
+        { exp: Math.floor(Date.now() / 1000) - 1 },
+        { email_verified: false },
+        { sub: "" },
+        { email: credentials.email },
+      ])
+        await login(sign(invalid)).expect(401);
+      await login(sign({}, keys().privateKey)).expect(401);
+      await login("broken").expect(401);
+      await google
+        .post("/api/auth/google")
+        .send({ credential: sign({}), email: credentials.email })
+        .expect(400);
+      const first = (await login(sign({})).expect(200)).body;
+      assert.equal(first.user.name, "ユナ");
+      assert.ok(!("googleId" in first.user));
+      const second = (
+        await login(sign({ email: "new@example.org" })).expect(200)
+      ).body;
+      assert.equal(second.user.id, first.user.id);
+      await login(sign({ sub: "different" })).expect(401);
+      await auth(google.get("/api/auth/me"), first).expect(200);
+      await request(createApp({ ...config, GOOGLE_CLIENT_ID: "" }))
+        .post("/api/auth/google")
+        .send({ credential: "mock" })
+        .expect(503);
+    },
+  );
   await auth(api.post("/api/auth/change-password"))
     .send({ currentPassword: credentials.password, newPassword: "Another1234" })
     .expect(200);

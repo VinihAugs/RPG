@@ -25,13 +25,11 @@ async function session(res, user, status = 200) {
     { _id: user.id },
     { $set: { lastLogin: user.lastLogin } },
   );
-  res
-    .status(status)
-    .json({
-      message: "Autenticado",
-      user: profile(user),
-      token: issue(user, res.app.locals.secret),
-    });
+  res.status(status).json({
+    message: "Autenticado",
+    user: profile(user),
+    token: issue(user, res.app.locals.secret),
+  });
 }
 router.post("/register", async (req, res) => {
   const data = z
@@ -67,7 +65,9 @@ router.post("/google", async (req, res) => {
   if (
     payload?.email_verified !== true ||
     typeof payload.sub !== "string" ||
-    !payload.sub ||
+    !payload.sub.trim() ||
+    !email.safeParse(payload.email).success ||
+    !Number.isSafeInteger(payload.exp) ||
     payload.aud !== audience ||
     !["accounts.google.com", "https://accounts.google.com"].includes(
       payload.iss,
@@ -83,7 +83,7 @@ router.post("/google", async (req, res) => {
     user = await User.create({
       googleId,
       email: address,
-      name: name.parse(payload.name || "Aventureiro"),
+      name: name.parse(payload.name || address.split("@")[0]),
       avatar: payload.picture,
     });
   }

@@ -1,3 +1,4 @@
+import i18n, { apiError } from "../i18n";
 // API Client para o backend MongoDB
 import { queryClient } from "./query";
 const API_BASE_URL =
@@ -106,6 +107,7 @@ class TokenManager {
   }
 
   static removeToken(): void {
+    window.google?.accounts.id.disableAutoSelect?.();
     queryClient.clear();
     sessionStorage.removeItem(this.TOKEN_KEY);
   }
@@ -138,16 +140,21 @@ class ApiClient {
       ...options,
     };
 
-    const response = await fetch(`${this.baseURL}${endpoint}`, config);
+    const response = await fetch(this.baseURL + endpoint, config).catch(
+      (error: unknown) => {
+        if (config.signal?.aborted) throw error;
+        throw new Error(i18n.t("common.offline"));
+      },
+    );
 
-    if (token !== TokenManager.getToken()) throw Error("Sessão alterada");
+    if (token !== TokenManager.getToken())
+      throw Error(i18n.t("common.session"));
     if (response.status === 401 && token) {
       TokenManager.removeToken();
       window.location.replace("/auth");
     }
     if (!response.ok) {
-      const error: ApiError = await response.json();
-      throw new Error(error.message || "Erro na requisição");
+      throw new Error(apiError(response.status, endpoint));
     }
 
     return response.json();
@@ -227,7 +234,7 @@ class ApiClient {
     }>("/characters?page=" + page, { signal });
   }
   async getCharacter(id: string, signal: AbortSignal) {
-    if (!/^[a-f0-9]{24}$/.test(id)) throw Error("ID inválido");
+    if (!/^[a-f0-9]{24}$/.test(id)) throw Error(i18n.t("common.badData"));
     return this.request<{ character: Character }>("/characters/" + id, {
       signal,
     });
@@ -335,7 +342,7 @@ class ApiClient {
     });
 
     if (!response.ok) {
-      throw new Error("Erro ao exportar dados");
+      throw new Error(i18n.t("common.unavailable"));
     }
 
     return response.blob();
@@ -462,9 +469,7 @@ class ApiClient {
   }
 
   // Buscar ícones por raça
-  async getCharacterIconsByRace(
-    id_raca: number,
-  ): Promise<
+  async getCharacterIconsByRace(id_raca: number): Promise<
     {
       id_raca: number;
       id_classe: number;
@@ -487,9 +492,7 @@ class ApiClient {
   }
 
   // Buscar ícones por classe
-  async getCharacterIconsByClass(
-    id_classe: number,
-  ): Promise<
+  async getCharacterIconsByClass(id_classe: number): Promise<
     {
       id_raca: number;
       id_classe: number;

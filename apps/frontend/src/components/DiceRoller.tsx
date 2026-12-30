@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { number } from "@/i18n";
 import { roll, dice } from "../../../../packages/domain/index.mjs";
 import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
@@ -6,6 +8,7 @@ import { Badge } from "./ui/badge";
 import { Dices } from "lucide-react";
 
 const DiceRoller = () => {
+  const { t } = useTranslation();
   const [results, setResults] = useState<number[]>([]);
   const [total, setTotal] = useState<number>(0);
   const [rolling, setRolling] = useState(false);
@@ -35,13 +38,13 @@ const DiceRoller = () => {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Dices className="h-5 w-5" />
-          Rolador de Dados
+          {t("dice.roller")}
         </CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex flex-wrap gap-4 mb-4">
           <label>
-            Quantidade{" "}
+            {t("dice.quantity")}{" "}
             <input
               className="bg-background w-16"
               type="number"
@@ -52,7 +55,7 @@ const DiceRoller = () => {
             />
           </label>
           <label>
-            Modificador{" "}
+            {t("dice.modifier")}{" "}
             <input
               className="bg-background w-16"
               type="number"
@@ -95,7 +98,7 @@ const DiceRoller = () => {
                   variant="secondary"
                   className="text-lg px-4 py-2 animate-in fade-in zoom-in"
                 >
-                  {result}
+                  {number(result)}
                 </Badge>
               ))}
             </div>
@@ -103,9 +106,9 @@ const DiceRoller = () => {
             {results.length > 0 && (
               <div role="status" className="pt-4 border-t border-border">
                 <div className="flex items-center justify-between">
-                  <span className="text-lg font-medium">Total:</span>
+                  <span className="text-lg font-medium">{t("dice.total")}</span>
                   <Badge className="text-2xl px-6 py-2 bg-gradient-mystical">
-                    {total}
+                    {number(total)}
                   </Badge>
                 </div>
               </div>
@@ -115,7 +118,7 @@ const DiceRoller = () => {
 
         {results.length === 0 && (
           <div className="text-center py-8 text-muted-foreground">
-            Selecione um dado para começar a rolar
+            {t("dice.select")}
           </div>
         )}
       </CardContent>

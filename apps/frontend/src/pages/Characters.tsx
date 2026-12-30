@@ -17,7 +17,6 @@ import {
   AlertDialogTitle,
 } from "../components/ui/alert-dialog";
 
-// Removido interface Character duplicada - usando a do api.ts
 
 const Characters = () => {
   const navigate = useNavigate();

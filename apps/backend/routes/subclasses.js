@@ -3,12 +3,8 @@ const mongoose = require('mongoose');
 
 const router = express.Router();
 
-// @route   GET /api/subclasses
-// @desc    Buscar todas as subclasses de personagem
-// @access  Public
 router.get('/', async (req, res) => {
   try {
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const SubclassCollection = personDb.collection('subclass');
     
@@ -29,9 +25,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// @route   GET /api/subclasses/class/:id_classe
-// @desc    Buscar subclasses por classe específica
-// @access  Public
 router.get('/class/:id_classe', async (req, res) => {
   try {
     const { id_classe } = req.params;
@@ -43,7 +36,6 @@ router.get('/class/:id_classe', async (req, res) => {
       });
     }
 
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const SubclassCollection = personDb.collection('subclass');
     
@@ -65,9 +57,6 @@ router.get('/class/:id_classe', async (req, res) => {
   }
 });
 
-// @route   GET /api/subclasses/:id
-// @desc    Buscar uma subclasse específica por ID
-// @access  Public
 router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
@@ -79,7 +68,6 @@ router.get('/:id', async (req, res) => {
       });
     }
 
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const SubclassCollection = personDb.collection('subclass');
     

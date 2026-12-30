@@ -22,8 +22,6 @@ interface GoogleUser {
 export const useGoogleAuth = (onSuccess?: (data: any) => void) => {
   const initializeGoogleAuth = useCallback(() => {
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '565598324080-fc5ub11udaf50ufpih7483kd2r0epic9.apps.googleusercontent.com';
-    console.log('Google Client ID:', clientId);
-    console.log('Environment variables:', import.meta.env);
     
     if (typeof window !== 'undefined' && window.google) {
       window.google.accounts.id.initialize({
@@ -41,7 +39,6 @@ export const useGoogleAuth = (onSuccess?: (data: any) => void) => {
   }, [onSuccess]);
 
   const handleCredentialResponse = useCallback((response: GoogleAuthResponse) => {
-    // Decodificar o JWT token
     const base64Url = response.credential.split('.')[1];
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
     const jsonPayload = decodeURIComponent(
@@ -53,7 +50,6 @@ export const useGoogleAuth = (onSuccess?: (data: any) => void) => {
 
     const user: GoogleUser = JSON.parse(jsonPayload);
     
-    // Retornar os dados do usuário para o componente pai
     return {
       id: user.sub,
       name: user.name,
@@ -87,14 +83,11 @@ export const useGoogleAuth = (onSuccess?: (data: any) => void) => {
   }, []);
 
   useEffect(() => {
-    // Verificar se o script já foi carregado
     const existingScript = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
     
     if (existingScript) {
-      // Script já existe, apenas inicializar
       initializeGoogleAuth();
     } else {
-      // Carregar o script do Google Identity Services apenas uma vez
       const script = document.createElement('script');
       script.src = 'https://accounts.google.com/gsi/client';
       script.async = true;
@@ -105,12 +98,10 @@ export const useGoogleAuth = (onSuccess?: (data: any) => void) => {
     }
 
     return () => {
-      // Não remover o script global, apenas limpar callbacks
       if (typeof window !== 'undefined' && window.google) {
         try {
           window.google.accounts.id.cancel();
         } catch (e) {
-          // Ignorar erros de cleanup
         }
       }
     };

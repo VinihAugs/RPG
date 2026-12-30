@@ -1,14 +1,9 @@
 const mongoose = require('mongoose');
 const fs = require('fs');
 const path = require('path');
-require('dotenv').config({ path: './config.env' });
+const dotenv = require('dotenv');
+dotenv.config({ path: path.resolve(__dirname, '../config.env') });
 
-// Importar modelos
-const Race = require('../models/Race');
-const RaceAttribute = require('../models/RaceAttribute');
-const RaceAbility = require('../models/RaceAbility');
-
-// Função para ler e processar CSV
 function parseCSV(csvContent) {
   const lines = csvContent.trim().split('\n');
   const headers = lines[0].split(',');
@@ -28,12 +23,10 @@ function parseCSV(csvContent) {
   return data;
 }
 
-// Função para inserir dados das raças
 async function seedRaces() {
   try {
     console.log('🗑️ Limpando dados existentes de raças...');
     
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const RacesCollection = personDb.collection('races');
     const RaceAttributesCollection = personDb.collection('race_attributes');
@@ -45,7 +38,6 @@ async function seedRaces() {
     
     console.log('📊 Inserindo dados de raças...');
     
-    // Dados das raças (baseado no CSV raca_subraca.csv)
     const racesData = [
       { id: 1, raca_subraca: "Anão da Colina", deslocamento: "7,5 metros" },
       { id: 2, raca_subraca: "Anão da Montanha", deslocamento: "7,5 metros" },
@@ -66,7 +58,6 @@ async function seedRaces() {
     await RacesCollection.insertMany(racesData);
     console.log(`✅ ${racesData.length} raças inseridas com sucesso!`);
     
-    // Dados dos atributos (baseado no CSV atributo_traco.csv)
     const attributesData = [
       { id_raca: 1, aumento_atributo: "Constituição", bonus: "+2", traco_racial: "Traços do Anão" },
       { id_raca: 1, aumento_atributo: "Sabedoria", bonus: "+1", traco_racial: "Traços do Anão da Colina" },
@@ -100,7 +91,6 @@ async function seedRaces() {
     await RaceAttributesCollection.insertMany(attributesData);
     console.log(`✅ ${attributesData.length} atributos de raça inseridos com sucesso!`);
     
-    // Dados das habilidades (baseado no CSV hab_prof_vant.csv)
     const abilitiesData = [
       { id_raca: 1, habilidades: "Tenacidade Anã (+1 PV por nível)", idiomas: "Comum, Anão", especializacao: "Proficiência com ferramentas (ferreiro, cervejeiro ou pedreiro)", proficiencia_arma: "Machado de batalha, machadinha, martelo leve, martelo de guerra", proficiencia_armadura: "N/A", proficiencia_pericia: "N/A", visao_escuro: "18 metros", vantagens: "Contra veneno (salvaguardas e resistência ao dano)" },
       { id_raca: 2, habilidades: "N/A", idiomas: "Comum, Anão", especializacao: "Proficiência com ferramentas (ferreiro, cervejeiro ou pedreiro)", proficiencia_arma: "Machado de batalha, machadinha, martelo leve, martelo de guerra", proficiencia_armadura: "Armaduras leves e médias", proficiencia_pericia: "N/A", visao_escuro: "18 metros", vantagens: "Contra veneno (salvaguardas e resistência ao dano)" },
@@ -129,7 +119,6 @@ async function seedRaces() {
   }
 }
 
-// Função principal
 async function main() {
   try {
     console.log('🔌 Conectando ao MongoDB...');
@@ -150,7 +139,6 @@ async function main() {
   }
 }
 
-// Executar se chamado diretamente
 if (require.main === module) {
   main();
 }

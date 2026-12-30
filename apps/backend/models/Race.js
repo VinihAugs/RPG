@@ -22,7 +22,6 @@ const raceSchema = new mongoose.Schema({
   collection: 'races'
 });
 
-// Índices para busca rápida
 raceSchema.index({ id: 1 });
 raceSchema.index({ raca_subraca: 1 });
 

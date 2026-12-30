@@ -44,7 +44,6 @@ const EquipmentChoiceComponent = ({
 }: EquipmentChoiceProps) => {
   const selectedItem = selectedOption ? choice.options.find(opt => opt.id === selectedOption) : null;
 
-  // Se uma opção foi selecionada, mostrar como equipamento fixo
   if (selectedOption && selectedItem) {
     return (
       <Card className={`w-full transition-all ${isSelected ? 'ring-2 ring-primary' : ''}`}>
@@ -83,7 +82,6 @@ const EquipmentChoiceComponent = ({
     );
   }
 
-  // Se nenhuma opção foi selecionada, mostrar as opções
   return (
     <Card className="w-full">
       <CardHeader 

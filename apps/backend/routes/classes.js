@@ -3,12 +3,8 @@ const mongoose = require('mongoose');
 
 const router = express.Router();
 
-// @route   GET /api/classes
-// @desc    Buscar todas as classes de personagem
-// @access  Public
 router.get('/', async (req, res) => {
   try {
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const ClassCollection = personDb.collection('class');
     
@@ -29,14 +25,10 @@ router.get('/', async (req, res) => {
   }
 });
 
-// @route   GET /api/classes/:id
-// @desc    Buscar uma classe específica por ID
-// @access  Public
 router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
     
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const ClassCollection = personDb.collection('class');
     

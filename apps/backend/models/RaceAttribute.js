@@ -27,7 +27,6 @@ const raceAttributeSchema = new mongoose.Schema({
   collection: 'race_attributes'
 });
 
-// Índices para busca rápida e relacionamentos
 raceAttributeSchema.index({ id_raca: 1 });
 raceAttributeSchema.index({ aumento_atributo: 1 });
 

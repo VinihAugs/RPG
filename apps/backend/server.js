@@ -15,6 +15,8 @@ const subclassRoutes = require('./routes/subclasses');
 const classPericRoutes = require('./routes/classPeric');
 const backgroundRoutes = require('./routes/backgrounds');
 const equipmentRoutes = require('./routes/equipments');
+const videoTavernRoutes = require('./routes/videoTavern');
+const walletRoutes = require('./routes/wallet');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -22,8 +24,8 @@ const PORT = process.env.PORT || 3001;
 app.use(helmet());
 
 const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: process.env.NODE_ENV === 'development' ? 1000 : 100, // mais requisições em desenvolvimento
+  windowMs: 15 * 60 * 1000, 
+  max: process.env.NODE_ENV === 'development' ? 1000 : 100, 
   message: 'Muitas tentativas, tente novamente em 15 minutos'
 });
 app.use(limiter);
@@ -66,6 +68,8 @@ app.use('/api/subclasses', subclassRoutes);
 app.use('/api/class-peric', classPericRoutes);
 app.use('/api/backgrounds', backgroundRoutes);
 app.use('/api/equipments', equipmentRoutes);
+app.use('/api/video-tavern', videoTavernRoutes);
+app.use('/api/wallet', walletRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ 

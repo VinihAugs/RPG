@@ -32,6 +32,7 @@ interface CharacterData {
   languages: string[];
   background?: string;
   alignment?: string;
+  gender?: string;
   age?: number;
   height?: string;
   weight?: string;
@@ -53,12 +54,10 @@ const CharacterEquipmentSelection = () => {
 
   const characterData = location.state as CharacterData;
 
-  // Carregar dados do cache se não houver dados no state
   useEffect(() => {
     if (!characterData) {
       const cachedData = loadCharacterDataFromCache();
       if (cachedData) {
-        // Redirecionar para a página de skills com dados do cache
         navigate("/character/skills", { state: cachedData, replace: true });
       } else {
         navigate("/character/new");
@@ -67,7 +66,7 @@ const CharacterEquipmentSelection = () => {
   }, [characterData, navigate]);
 
   if (!characterData) {
-    return null; // Mostrar loading enquanto verifica cache
+    return null;
   }
 
   const [selectedEquipment, setSelectedEquipment] = useState<string[]>([]);
@@ -77,7 +76,6 @@ const CharacterEquipmentSelection = () => {
   const [equipmentQuantities, setEquipmentQuantities] = useState<{ [key: string]: number }>({});
   const [itemQuantities, setItemQuantities] = useState<{ [key: string]: number }>({});
   
-  // Novos estados para o sistema de equipamentos
   const [backgroundEquipment, setBackgroundEquipment] = useState<{
     choices: Array<{
       id: string;
@@ -124,14 +122,12 @@ const CharacterEquipmentSelection = () => {
   const [loadingBackground, setLoadingBackground] = useState(true);
   const [loadingClass, setLoadingClass] = useState(true);
 
-  // Funções para o novo sistema de equipamentos
   const handleChoiceSelect = (choiceId: string, optionId: number) => {
     setSelectedChoices(prev => ({
       ...prev,
       [choiceId]: optionId
     }));
     
-    // Automaticamente marcar como selecionado quando uma opção é escolhida
     setSelectedChoiceItems(prev => ({
       ...prev,
       [choiceId]: true
@@ -146,7 +142,6 @@ const CharacterEquipmentSelection = () => {
   };
 
   const handleChoiceReset = (choiceId: string) => {
-    // Resetar completamente a escolha
     setSelectedChoices(prev => {
       const newChoices = { ...prev };
       delete newChoices[choiceId];
@@ -165,12 +160,10 @@ const CharacterEquipmentSelection = () => {
   };
 
   const handleFixedEquipmentToggle = (equipmentId: number) => {
-    // Equipamentos fixos não podem ser desmarcados
     if (fixedEquipmentInitialized[equipmentId]) {
-      return; // Não permite desmarcar
+      return;
     }
     
-    // Apenas permite marcar se ainda não foi inicializado
     setSelectedFixedEquipment(prev => ({
       ...prev,
       [equipmentId]: true
@@ -196,7 +189,6 @@ const CharacterEquipmentSelection = () => {
     }));
   };
 
-  // Buscar equipamentos do antecedente
   useEffect(() => {
     const loadBackgroundEquipment = async () => {
       if (!characterData.background) {
@@ -205,13 +197,10 @@ const CharacterEquipmentSelection = () => {
       }
 
       try {
-        console.log('[equip] carregando antecedentes para', characterData.background);
         const backgroundData = await api.getBackgrounds();
-        console.log('[equip] antecedentes recebidos', backgroundData?.length);
         const background = backgroundData.find(bg => 
           bg.nome_antecedente.toLowerCase() === characterData.background.toLowerCase()
         );
-        console.log('[equip] antecedente correspondente', background);
         
         if (background) {
           const backgroundId = (background as any).id_antecedente ?? (background as any).id;
@@ -219,11 +208,9 @@ const CharacterEquipmentSelection = () => {
             console.warn('Antecedente encontrado, mas sem id_antecedente/id:', background);
           }
           const equipmentData = backgroundId ? await api.getEquipmentByBackground(backgroundId, background.nome_antecedente) : null;
-          console.log('[equip] equipamentos do antecedente recebidos', equipmentData);
           if (equipmentData) {
             setBackgroundEquipment(equipmentData);
             
-            // Inicializar equipamentos fixos como marcados
             const fixedIds = equipmentData.fixed.map(equipment => equipment.id);
             const initialFixed = {};
             const initialQuantities = {};
@@ -255,7 +242,6 @@ const CharacterEquipmentSelection = () => {
     loadBackgroundEquipment();
   }, [characterData.background, toast]);
 
-  // Buscar equipamentos da classe
   useEffect(() => {
     const loadClassEquipment = async () => {
       if (!characterData.class) {
@@ -273,8 +259,7 @@ const CharacterEquipmentSelection = () => {
           const equipmentData = await api.getEquipmentByClass(characterClass.id);
           if (equipmentData) {
             setClassEquipment(equipmentData);
-            
-            // Inicializar equipamentos fixos como marcados
+
             const fixedIds = equipmentData.fixed.map(equipment => equipment.id);
             const initialFixed = {};
             const initialQuantities = {};
@@ -387,14 +372,12 @@ const CharacterEquipmentSelection = () => {
     return 10 + dexterityMod;
   };
 
-  // Hook para cache de dados
   const { saveCharacterDataToCache, loadCharacterDataFromCache } = useCharacterCache();
 
   const handleCreateCharacter = async () => {
     try {
       setLoading(true);
 
-      // Coletar equipamentos das escolhas
       const choiceEquipment: Array<{
         name: string;
         type: string;
@@ -402,7 +385,6 @@ const CharacterEquipmentSelection = () => {
         quantity: number;
       }> = [];
 
-      // Processar escolhas do antecedente
       if (backgroundEquipment?.choices) {
         backgroundEquipment.choices.forEach(choice => {
           const selectedOptionId = selectedChoices[choice.id];
@@ -421,7 +403,6 @@ const CharacterEquipmentSelection = () => {
         });
       }
 
-      // Processar escolhas da classe
       if (classEquipment?.choices) {
         classEquipment.choices.forEach(choice => {
           const selectedOptionId = selectedChoices[choice.id];
@@ -440,7 +421,6 @@ const CharacterEquipmentSelection = () => {
         });
       }
 
-      // Coletar equipamentos fixos selecionados
       const fixedEquipment: Array<{
         name: string;
         type: string;
@@ -448,7 +428,6 @@ const CharacterEquipmentSelection = () => {
         quantity: number;
       }> = [];
 
-      // Processar equipamentos fixos do antecedente
       if (backgroundEquipment?.fixed) {
         backgroundEquipment.fixed.forEach(equipment => {
           if (selectedFixedEquipment[equipment.id]) {
@@ -462,7 +441,6 @@ const CharacterEquipmentSelection = () => {
         });
       }
 
-      // Processar equipamentos fixos da classe
       if (classEquipment?.fixed) {
         classEquipment.fixed.forEach(equipment => {
           if (selectedFixedEquipment[equipment.id]) {
@@ -476,7 +454,6 @@ const CharacterEquipmentSelection = () => {
         });
       }
 
-      // Coletar equipamentos customizados
       const customEquipmentList: Array<{
         name: string;
         type: string;
@@ -502,7 +479,6 @@ const CharacterEquipmentSelection = () => {
         });
       });
 
-      // Adicionar equipamentos customizados
       if (customEquipment.trim()) {
         customEquipmentList.push({
           name: customEquipment,
@@ -521,7 +497,6 @@ const CharacterEquipmentSelection = () => {
         });
       }
 
-      // Combinar todos os equipamentos
       const allEquipment = [...choiceEquipment, ...fixedEquipment, ...customEquipmentList];
 
       const characterDataWithEquipment = {
@@ -530,10 +505,25 @@ const CharacterEquipmentSelection = () => {
         items: allEquipment.filter(item => item.type === 'item')
       };
 
-      // Montar payload para criação no backend
+      const normalizeRace = (race: string): string => {
+        let normalized = race.replace(/\s*\([^)]*\)\s*/g, '').trim();
+        
+        const raceMapping: { [key: string]: string } = {
+          'Alto Elfo': 'Elfo Alto',
+          'Halfling Pés Leves': 'Halfling Pés-Ligeiros',
+          'Halfling Pés-Ligeiros': 'Halfling Pés-Ligeiros',
+        };
+        
+        if (raceMapping[normalized]) {
+          return raceMapping[normalized];
+        }
+        
+        return normalized;
+      };
+
       const payload = {
         name: characterData.name,
-        race: characterData.race,
+        race: normalizeRace(characterData.race),
         class: characterData.class,
         level: characterData.level,
         experience: 0,
@@ -546,17 +536,20 @@ const CharacterEquipmentSelection = () => {
           charisma: characterData.charisma,
         },
         avatarUrl: characterData.avatarUrl,
+        appearanceUrl: characterData.appearanceUrl ?? characterData.avatarUrl,
         background: characterData.background,
         alignment: characterData.alignment,
+        gender: characterData.gender,
+        skills: characterData.skills || [],
+        savingThrows: characterData.savingThrows || [],
+        languages: characterData.languages || [],
+        equipment: allEquipment,
       } as const;
 
-      // Criar personagem
       const created = await api.createCharacter(payload);
 
-      // Opcional: salvar com equipamentos no cache local para próxima tela
       saveCharacterDataToCache(characterDataWithEquipment);
 
-      // Redirecionar para a ficha do personagem criado
       navigate(`/character/${created.character._id}`);
     } catch (error) {
       console.error("Erro ao processar equipamentos:", error);
@@ -589,7 +582,6 @@ const CharacterEquipmentSelection = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Equipamentos do Antecedente */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -608,7 +600,6 @@ const CharacterEquipmentSelection = () => {
                 </div>
               ) : backgroundEquipment ? (
                 <>
-                  {/* Escolhas do Antecedente */}
                   {backgroundEquipment.choices.length > 0 && (
                     <div className="space-y-4">
                       <h4 className="font-semibold text-sm text-muted-foreground">Escolhas</h4>
@@ -628,7 +619,6 @@ const CharacterEquipmentSelection = () => {
                     </div>
                   )}
 
-                  {/* Equipamentos Fixos do Antecedente */}
                   {backgroundEquipment.fixed.length > 0 && (
                     <div className="space-y-4">
                       <h4 className="font-semibold text-sm text-muted-foreground">Equipamentos Fixos</h4>
@@ -655,7 +645,6 @@ const CharacterEquipmentSelection = () => {
             </CardContent>
           </Card>
 
-          {/* Equipamentos da Classe */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -674,7 +663,6 @@ const CharacterEquipmentSelection = () => {
                 </div>
               ) : classEquipment ? (
                 <>
-                  {/* Escolhas da Classe */}
                   {classEquipment.choices.length > 0 && (
                     <div className="space-y-4">
                       <h4 className="font-semibold text-sm text-muted-foreground">Escolhas</h4>
@@ -694,7 +682,6 @@ const CharacterEquipmentSelection = () => {
                     </div>
                   )}
 
-                  {/* Equipamentos Fixos da Classe */}
                   {classEquipment.fixed.length > 0 && (
                     <div className="space-y-4">
                       <h4 className="font-semibold text-sm text-muted-foreground">Equipamentos Fixos</h4>
@@ -720,7 +707,6 @@ const CharacterEquipmentSelection = () => {
             </CardContent>
           </Card>
 
-          {/* Equipamentos Personalizados */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -732,7 +718,6 @@ const CharacterEquipmentSelection = () => {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {/* Equipamentos Customizados */}
               <div className="space-y-3">
                 <h4 className="font-semibold text-sm text-muted-foreground">Equipamentos</h4>
                 {selectedEquipment.length === 0 ? (
@@ -793,7 +778,6 @@ const CharacterEquipmentSelection = () => {
                 </div>
               </div>
 
-              {/* Itens Customizados */}
               <div className="space-y-3">
                 <h4 className="font-semibold text-sm text-muted-foreground">Itens</h4>
                 {selectedItems.length === 0 ? (
@@ -857,7 +841,6 @@ const CharacterEquipmentSelection = () => {
           </Card>
         </div>
 
-        {/* Resumo */}
         <Card className="mt-6">
           <CardHeader>
             <CardTitle>Resumo do Personagem</CardTitle>
@@ -902,7 +885,6 @@ const CharacterEquipmentSelection = () => {
           </CardContent>
         </Card>
 
-        {/* Botões de Ação */}
         <div className="flex justify-end gap-4 mt-6">
           <Button type="button" variant="outline" onClick={() => navigate(-1)} disabled={loading}>
             Voltar

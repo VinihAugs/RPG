@@ -45,14 +45,12 @@ const Auth = () => {
   const { renderGoogleButton } = useGoogleAuth(handleGoogleLogin);
 
   useEffect(() => {
-    // Verificar se já está autenticado
     if (TokenManager.isAuthenticated()) {
       navigate("/characters");
     }
   }, [navigate]);
 
   useEffect(() => {
-    // Renderizar o botão do Google quando o componente for montado
     const timer = setTimeout(() => {
       renderGoogleButton('google-signin-button');
     }, 1000);

@@ -6,7 +6,6 @@ interface AttributeLimit {
   notas_observacoes: string;
 }
 
-// Regras de limite de atributos baseadas no CSV
 const attributeLimits: AttributeLimit[] = [
   { nivel_personagem: "1-19", id_classe: 0, name_class: "Todas", limite_max_atributo: 20, notas_observacoes: "O limite máximo padrão para qualquer atributo é 20." },
   { nivel_personagem: "20", id_classe: 1, name_class: "Guerreiro", limite_max_atributo: 20, notas_observacoes: "N/A" },
@@ -23,7 +22,6 @@ const attributeLimits: AttributeLimit[] = [
   { nivel_personagem: "20", id_classe: 12, name_class: "Bruxo", limite_max_atributo: 20, notas_observacoes: "N/A" },
 ];
 
-// Mapeamento de nomes de classes para IDs
 const classIdMap: { [key: string]: number } = {
   "Guerreiro": 1,
   "Mago": 2,
@@ -39,12 +37,10 @@ const classIdMap: { [key: string]: number } = {
   "Bruxo": 12,
 };
 
-// Função para obter o limite máximo de atributo baseado na classe e nível
 export const getAttributeLimit = (className: string, level: number): {
   maxAttribute: number;
   note?: string;
 } => {
-  // Para níveis 1-19, o limite é sempre 20
   if (level >= 1 && level <= 19) {
     return {
       maxAttribute: 20,
@@ -52,7 +48,6 @@ export const getAttributeLimit = (className: string, level: number): {
     };
   }
 
-  // Para nível 20, verificar se a classe tem limite especial
   if (level === 20) {
     const classId = classIdMap[className];
     if (classId) {
@@ -66,21 +61,18 @@ export const getAttributeLimit = (className: string, level: number): {
     }
   }
 
-  // Fallback para limite padrão
   return {
     maxAttribute: 20,
     note: "Limite padrão"
   };
 };
 
-// Função para verificar se um atributo específico tem limite especial
 export const getSpecificAttributeLimit = (className: string, level: number, attributeName: string): {
   maxAttribute: number;
   note?: string;
 } => {
   const generalLimit = getAttributeLimit(className, level);
   
-  // Verificar se é Bárbaro nível 20 com Força ou Constituição
   if (className === "Bárbaro" && level === 20 && (attributeName === "strength" || attributeName === "constitution")) {
     return {
       maxAttribute: 24,
@@ -91,7 +83,6 @@ export const getSpecificAttributeLimit = (className: string, level: number, attr
   return generalLimit;
 };
 
-// Função para obter todos os limites de atributos para uma classe/nível
 export const getAllAttributeLimits = (className: string, level: number): {
   [key: string]: { max: number; note?: string };
 } => {
@@ -110,7 +101,6 @@ export const getAllAttributeLimits = (className: string, level: number): {
   return limits;
 };
 
-// Função para validar se um valor de atributo está dentro do limite
 export const validateAttributeValue = (value: number, className: string, level: number, attributeName: string): {
   isValid: boolean;
   maxValue: number;

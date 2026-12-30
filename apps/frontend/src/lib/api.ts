@@ -1,7 +1,5 @@
-// API Client para o backend MongoDB
 const API_BASE_URL = 'http://localhost:3001/api';
 
-// Tipos de dados
 export interface User {
   id: string;
   name: string;
@@ -34,6 +32,7 @@ export interface Character {
     armorClass: number;
   };
   avatarUrl?: string;
+  appearanceUrl?: string;
   background?: string;
   alignment?: string;
   skills?: string[];
@@ -79,7 +78,6 @@ export interface ApiError {
   }>;
 }
 
-// Classe para gerenciar tokens
 class TokenManager {
   private static TOKEN_KEY = 'rpg_auth_token';
 
@@ -100,7 +98,6 @@ class TokenManager {
   }
 }
 
-// Classe principal da API
 class ApiClient {
   private baseURL: string;
 
@@ -133,7 +130,6 @@ class ApiClient {
     return response.json();
   }
 
-  // Métodos de autenticação
   async register(data: {
     name: string;
     email: string;
@@ -199,7 +195,6 @@ class ApiClient {
     });
   }
 
-  // Métodos de personagens
   async getCharacters(): Promise<{ characters: Character[]; count: number }> {
     return this.request<{ characters: Character[]; count: number }>('/characters');
   }
@@ -225,6 +220,16 @@ class ApiClient {
     avatarUrl?: string;
     background?: string;
     alignment?: string;
+    gender?: string;
+    skills?: string[];
+    savingThrows?: string[];
+    languages?: string[];
+    equipment?: Array<{
+      name: string;
+      type: string;
+      description: string;
+      quantity: number;
+    }>;
   }): Promise<{ message: string; character: Character }> {
     return this.request<{ message: string; character: Character }>('/characters', {
       method: 'POST',
@@ -262,7 +267,6 @@ class ApiClient {
     });
   }
 
-  // Métodos de usuário
   async getUserStats(): Promise<{
     stats: {
       characterCount: number;
@@ -299,11 +303,9 @@ class ApiClient {
     return response.blob();
   }
 
-  // Classes de personagem (com cache)
   private classesCache: { id: number; name_class: string }[] | null = null;
   
   async getCharacterClasses(): Promise<{ id: number; name_class: string }[]> {
-    // Retornar cache se disponível
     if (this.classesCache) {
       return this.classesCache;
     }
@@ -314,16 +316,13 @@ class ApiClient {
       count: number;
     }>('/classes');
 
-    // Armazenar no cache
     this.classesCache = response.data;
     return response.data;
   }
 
-  // Raças de personagem (com cache)
   private racesCache: { id: number; raca_subraca: string; deslocamento: string; bonus_pv_por_nivel_racial: number }[] | null = null;
   
   async getRaces(): Promise<{ id: number; raca_subraca: string; deslocamento: string; bonus_pv_por_nivel_racial: number }[]> {
-    // Retornar cache se disponível
     if (this.racesCache) {
       return this.racesCache;
     }
@@ -334,12 +333,10 @@ class ApiClient {
       count: number;
     }>('/races');
 
-    // Armazenar no cache
     this.racesCache = response.data;
     return response.data;
   }
 
-  // Buscar raça completa com atributos e habilidades
   async getRaceComplete(id: number): Promise<any> {
     const response = await this.request<{
       success: boolean;
@@ -349,7 +346,6 @@ class ApiClient {
     return response.data;
   }
 
-  // Buscar dados completos de uma classe específica
   async getClassData(className: string): Promise<{ dado_vida: number } | null> {
     try {
       const classes = await this.getCharacterClasses();
@@ -375,7 +371,6 @@ class ApiClient {
     }
   }
 
-  // Buscar dados completos de uma raça específica
   async getRaceData(raceName: string): Promise<{ bonus_pv_por_nivel_racial: number } | null> {
     try {
       const races = await this.getRaces();
@@ -385,7 +380,6 @@ class ApiClient {
         return null;
       }
 
-      // Retornar dados diretamente do cache (já inclui bonus_pv_por_nivel_racial)
       return {
         bonus_pv_por_nivel_racial: selectedRace.bonus_pv_por_nivel_racial
       };
@@ -395,12 +389,10 @@ class ApiClient {
     }
   }
 
-  // Proficiências de classe (com cache)
   private classPericCache: { [key: number]: any } = {};
   
   async getClassPeric(classId: number): Promise<any | null> {
     try {
-      // Retornar cache se disponível
       if (this.classPericCache[classId]) {
         return this.classPericCache[classId];
       }
@@ -414,7 +406,6 @@ class ApiClient {
         return null;
       }
 
-      // Armazenar no cache
       this.classPericCache[classId] = response.data;
       return response.data;
     } catch (error) {
@@ -423,11 +414,9 @@ class ApiClient {
     }
   }
 
-  // Ícones de personagem (com cache)
   private characterIconsCache: { id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string }[] | null = null;
   
   async getCharacterIcons(): Promise<{ id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string }[]> {
-    // Retornar cache se disponível
     if (this.characterIconsCache) {
       return this.characterIconsCache;
     }
@@ -438,12 +427,10 @@ class ApiClient {
       count: number;
     }>('/character-icons');
 
-    // Armazenar no cache
     this.characterIconsCache = response.data;
     return response.data;
   }
 
-  // Buscar ícone específico por raça, classe e gênero
   async getCharacterIcon(id_raca: number, id_classe: number, genero: string): Promise<{ id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string } | null> {
     try {
       const response = await this.request<{
@@ -458,7 +445,6 @@ class ApiClient {
     }
   }
 
-  // Buscar ícones por raça
   async getCharacterIconsByRace(id_raca: number): Promise<{ id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string }[]> {
     const response = await this.request<{
       success: boolean;
@@ -469,7 +455,6 @@ class ApiClient {
     return response.data;
   }
 
-  // Buscar ícones por classe
   async getCharacterIconsByClass(id_classe: number): Promise<{ id_raca: number; id_classe: number; genero: string; imagem_arquivo_placeholder: string }[]> {
     const response = await this.request<{
       success: boolean;
@@ -480,7 +465,6 @@ class ApiClient {
     return response.data;
   }
 
-  // Buscar combinações únicas de raça/classe
   async getCharacterIconCombinations(): Promise<{ _id: { id_raca: number; id_classe: number }; generos: string[]; total: number }[]> {
     const response = await this.request<{
       success: boolean;
@@ -491,11 +475,9 @@ class ApiClient {
     return response.data;
   }
 
-  // Subclasses de personagem (com cache)
   private subclassesCache: { id_subclasse: number; id_classe: number; nome_subclasse: string; nivel_escolha: number }[] | null = null;
   
   async getSubclasses(): Promise<{ id_subclasse: number; id_classe: number; nome_subclasse: string; nivel_escolha: number }[]> {
-    // Retornar cache se disponível
     if (this.subclassesCache) {
       return this.subclassesCache;
     }
@@ -506,12 +488,10 @@ class ApiClient {
       count: number;
     }>('/subclasses');
 
-    // Armazenar no cache
     this.subclassesCache = response.data;
     return response.data;
   }
 
-  // Buscar subclasses por classe específica
   async getSubclassesByClass(id_classe: number): Promise<{ id_subclasse: number; id_classe: number; nome_subclasse: string; nivel_escolha: number }[]> {
     const response = await this.request<{
       success: boolean;
@@ -522,7 +502,6 @@ class ApiClient {
     return response.data;
   }
 
-  // Buscar subclasse específica
   async getSubclass(id_subclasse: number): Promise<{ id_subclasse: number; id_classe: number; nome_subclasse: string; nivel_escolha: number } | null> {
     try {
       const response = await this.request<{
@@ -537,11 +516,9 @@ class ApiClient {
     }
   }
 
-  // Antecedentes de personagem (com cache)
   private backgroundsCache: { id_antecedente: number; nome_antecedente: string; prof_pericias: string; prof_ferramentas_idiomas: string; caracteristica_especial: string; equipamento: string }[] | null = null;
   
   async getBackgrounds(): Promise<{ id_antecedente: number; nome_antecedente: string; prof_pericias: string; prof_ferramentas_idiomas: string; caracteristica_especial: string; equipamento: string }[]> {
-    // Retornar cache se disponível
     if (this.backgroundsCache) {
       return this.backgroundsCache;
     }
@@ -552,12 +529,10 @@ class ApiClient {
       count: number;
     }>('/backgrounds');
 
-    // Armazenar no cache
     this.backgroundsCache = response.data;
     return response.data;
   }
 
-  // Buscar antecedente específico
   async getBackground(id_antecedente: number): Promise<{ id_antecedente: number; nome_antecedente: string; prof_pericias: string; prof_ferramentas_idiomas: string; caracteristica_especial: string; equipamento: string } | null> {
     try {
       const response = await this.request<{
@@ -572,7 +547,6 @@ class ApiClient {
     }
   }
 
-  // Equipamentos por antecedente
   async getEquipmentByBackground(id_antecedente: number, name?: string): Promise<{
     choices: Array<{
       id: string;
@@ -592,7 +566,6 @@ class ApiClient {
   } | null> {
     try {
       const url = `/equipments/background/${id_antecedente}${name ? `?name=${encodeURIComponent(name)}` : ''}`;
-      console.log('[api] → GET', url, { id_antecedente, name });
       const response = await this.request<{
         success: boolean;
         data: {
@@ -613,8 +586,6 @@ class ApiClient {
           }>;
         };
         }>(url);
-
-      console.log('[api] ← /equipments/background response', response);
       return response.data;
     } catch (error) {
       console.error('[api] ✖ erro getEquipmentByBackground', { id_antecedente, name, error });
@@ -622,7 +593,6 @@ class ApiClient {
     }
   }
 
-  // Equipamentos por classe
   async getEquipmentByClass(id_classe: number): Promise<{
     choices: Array<{
       id: string;
@@ -669,7 +639,6 @@ class ApiClient {
     }
   }
 
-  // Opções de equipamento específico
   async getEquipmentOptions(choiceId: string): Promise<Array<{
     id: number;
     name: string;
@@ -694,7 +663,6 @@ class ApiClient {
     }
   }
 
-  // Buscar classes
   async getClasses(): Promise<Array<{
     _id: string;
     id: number;
@@ -717,10 +685,205 @@ class ApiClient {
       return [];
     }
   }
+
+  async getVideoTavern(): Promise<{ success: boolean; video: string }> {
+    try {
+      const response = await this.request<{
+        success: boolean;
+        video: string;
+      }>('/video-tavern');
+      return response;
+    } catch (error: any) {
+      console.error('Erro ao buscar vídeo da taverna:', error);
+      throw new Error(error.message || 'Erro ao buscar vídeo da taverna');
+    }
+  }
+
+  async updateVideoTavern(video: string): Promise<{ success: boolean; message: string; video: string }> {
+    try {
+      const response = await this.request<{
+        success: boolean;
+        message: string;
+        video: string;
+      }>('/video-tavern', {
+        method: 'PUT',
+        body: JSON.stringify({ video }),
+      });
+      return response;
+    } catch (error: any) {
+      console.error('Erro ao atualizar vídeo da taverna:', error);
+      throw new Error(error.message || 'Erro ao atualizar vídeo da taverna');
+    }
+  }
+
+  // Wallet endpoints
+  async getWallet(characterId: string): Promise<{
+    success: boolean;
+    wallet: {
+      _id: string;
+      balance: number;
+      characterId: string;
+      createdAt: string;
+      updatedAt: string;
+    };
+  }> {
+    return this.request<{
+      success: boolean;
+      wallet: {
+        _id: string;
+        balance: number;
+        characterId: string;
+        createdAt: string;
+        updatedAt: string;
+      };
+    }>(`/wallet/character/${characterId}`);
+  }
+
+  async deposit(characterId: string, amount: number): Promise<{
+    success: boolean;
+    message: string;
+    wallet: { balance: number };
+    transaction: any;
+  }> {
+    return this.request<{
+      success: boolean;
+      message: string;
+      wallet: { balance: number };
+      transaction: any;
+    }>(`/wallet/character/${characterId}/deposit`, {
+      method: 'POST',
+      body: JSON.stringify({ amount }),
+    });
+  }
+
+  async withdraw(characterId: string, amount: number): Promise<{
+    success: boolean;
+    message: string;
+    wallet: { balance: number };
+    transaction: any;
+  }> {
+    return this.request<{
+      success: boolean;
+      message: string;
+      wallet: { balance: number };
+      transaction: any;
+    }>(`/wallet/character/${characterId}/withdraw`, {
+      method: 'POST',
+      body: JSON.stringify({ amount }),
+    });
+  }
+
+  async getTransactions(characterId: string, page: number = 1, limit: number = 50): Promise<{
+    success: boolean;
+    transactions: Array<{
+      _id: string;
+      type: 'deposit' | 'withdraw' | 'purchase' | 'sale';
+      amount: number;
+      balanceBefore: number;
+      balanceAfter: number;
+      description: string;
+      items?: Array<{
+        name: string;
+        index: string;
+        price: number;
+        quantity: number;
+      }>;
+      createdAt: string;
+    }>;
+    pagination: {
+      page: number;
+      limit: number;
+      total: number;
+      pages: number;
+    };
+  }> {
+    return this.request<{
+      success: boolean;
+      transactions: Array<{
+        _id: string;
+        type: 'deposit' | 'withdraw' | 'purchase' | 'sale';
+        amount: number;
+        balanceBefore: number;
+        balanceAfter: number;
+        description: string;
+        items?: Array<{
+          name: string;
+          index: string;
+          price: number;
+          quantity: number;
+        }>;
+        createdAt: string;
+      }>;
+      pagination: {
+        page: number;
+        limit: number;
+        total: number;
+        pages: number;
+      };
+    }>(`/wallet/character/${characterId}/transactions?page=${page}&limit=${limit}`);
+  }
+
+  async purchaseItems(characterId: string, items: Array<{
+    name: string;
+    index?: string;
+    url?: string;
+    price: number;
+    cost?: string;
+    weight?: number;
+    category?: string;
+    description?: string;
+    quantity?: number;
+  }>): Promise<{
+    success: boolean;
+    message: string;
+    wallet: { balance: number };
+    transaction: any;
+    items: any[];
+  }> {
+    return this.request<{
+      success: boolean;
+      message: string;
+      wallet: { balance: number };
+      transaction: any;
+      items: any[];
+    }>(`/wallet/character/${characterId}/purchase`, {
+      method: 'POST',
+      body: JSON.stringify({ items }),
+    });
+  }
+
+  async getPurchasedItems(characterId: string, sold?: boolean): Promise<{
+    success: boolean;
+    items: Array<{
+      _id: string;
+      name: string;
+      index: string;
+      price: number;
+      quantity: number;
+      category: string;
+      sold: boolean;
+      createdAt: string;
+    }>;
+    count: number;
+  }> {
+    const soldParam = sold !== undefined ? `?sold=${sold}` : '';
+    return this.request<{
+      success: boolean;
+      items: Array<{
+        _id: string;
+        name: string;
+        index: string;
+        price: number;
+        quantity: number;
+        category: string;
+        sold: boolean;
+        createdAt: string;
+      }>;
+      count: number;
+    }>(`/wallet/character/${characterId}/items${soldParam}`);
+  }
 }
 
-// Instância singleton da API
 export const api = new ApiClient();
 
-// Exportar TokenManager para uso em outros lugares
 export { TokenManager };

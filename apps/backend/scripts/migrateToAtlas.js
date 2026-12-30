@@ -7,12 +7,10 @@ const main = async () => {
     await mongoose.connect(process.env.MONGODB_URI);
     console.log('✅ Conectado ao MongoDB local!');
 
-    // Conectar ao banco person local
     const personDb = mongoose.connection.useDb('person');
     
     console.log('📊 Coletando dados do banco local...');
     
-    // Coletar todos os dados
     const classes = await personDb.collection('class').find({}).toArray();
     const races = await personDb.collection('races').find({}).toArray();
     const raceAttributes = await personDb.collection('race_attributes').find({}).toArray();
@@ -24,7 +22,6 @@ const main = async () => {
     console.log(`  - Atributos de raça: ${raceAttributes.length}`);
     console.log(`  - Habilidades de raça: ${raceAbilities.length}`);
     
-    // Salvar dados em arquivo JSON para migração
     const fs = require('fs');
     const dataToExport = {
       classes,

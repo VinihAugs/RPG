@@ -5,13 +5,10 @@ const { authenticateToken } = require('../middleware/auth');
 
 const router = express.Router();
 
-// @route   GET /api/characters
-// @desc    Obter todos os personagens do usuário
-// @access  Private
 router.get('/', authenticateToken, async (req, res) => {
   try {
     const characters = await Character.find({ userId: req.user._id })
-      .select('-equipment -spells -notes') // Excluir campos grandes na listagem
+      .select('-equipment -spells -notes') 
       .sort({ createdAt: -1 });
 
     res.json({
@@ -26,9 +23,6 @@ router.get('/', authenticateToken, async (req, res) => {
   }
 });
 
-// @route   GET /api/characters/:id
-// @desc    Obter personagem específico
-// @access  Private
 router.get('/:id', authenticateToken, async (req, res) => {
   try {
     const character = await Character.findOne({
@@ -51,9 +45,6 @@ router.get('/:id', authenticateToken, async (req, res) => {
   }
 });
 
-// @route   POST /api/characters
-// @desc    Criar novo personagem
-// @access  Private
 router.post('/', [
   authenticateToken,
   body('name')
@@ -116,7 +107,6 @@ router.post('/', [
     console.log('User ID:', req.user?._id);
     console.log('Body recebido:', JSON.stringify(req.body, null, 2));
     
-    // Verificar erros de validação
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       console.log('Erros de validação:', errors.array());
@@ -125,6 +115,51 @@ router.post('/', [
         errors: errors.array()
       });
     }
+
+    const attemptToConvertJsArrayString = (value) => {
+      const withQuotedKeys = value
+        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+        .replace(/'([^']*)'/g, (_, inner) => `"${inner.replace(/"/g, '\\"')}"`);
+      return JSON.parse(withQuotedKeys);
+    };
+
+    const parseArray = (value) => {
+      if (Array.isArray(value)) {
+        return value;
+      }
+      if (typeof value === 'string') {
+        try {
+          const parsed = JSON.parse(value);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+          try {
+            const parsed = attemptToConvertJsArrayString(value);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch (innerError) {
+            console.warn('Falha ao fazer parse de array:', value, innerError);
+          }
+          return [];
+        }
+      }
+      return [];
+    };
+
+    const sanitizeStringArray = (value) =>
+      parseArray(value)
+        .filter((item) => typeof item === 'string');
+
+    const sanitizeEquipment = (value) =>
+      parseArray(value)
+        .filter((item) => item && typeof item === 'object')
+        .map((item) => ({
+          name: String(item.name || '').trim(),
+          type: String(item.type || '').trim(),
+          description: String(item.description || '').trim(),
+          quantity: Number.isFinite(item.quantity) ? item.quantity : 1
+        }))
+        .filter((item) => item.name);
+
+    const equipment = sanitizeEquipment(req.body.equipment);
 
     const characterData = {
       userId: req.user._id,
@@ -151,16 +186,18 @@ router.post('/', [
       },
       avatarUrl: req.body.avatarUrl || null,
       avatarData: req.body.avatarData || null,
+      appearanceUrl: req.body.appearanceUrl || req.body.avatarUrl || null,
       backgroundDescription: req.body.backgroundDescription || '',
       alignment: req.body.alignment || null,
-      skills: req.body.skills || [],
-      savingThrows: req.body.savingThrows || [],
-      languages: req.body.languages || []
+      skills: sanitizeStringArray(req.body.skills),
+      savingThrows: sanitizeStringArray(req.body.savingThrows),
+      languages: sanitizeStringArray(req.body.languages),
+      equipment,
+      items: sanitizeEquipment(req.body.items)
     };
 
     console.log('Dados do personagem preparados:', JSON.stringify(characterData, null, 2));
     
-    // Verificar se o modelo Character está disponível
     if (!Character) {
       throw new Error('Modelo Character não está disponível');
     }
@@ -168,7 +205,6 @@ router.post('/', [
     const character = new Character(characterData);
     console.log('Personagem criado, tentando salvar...');
     
-    // Verificar se há erros de validação do Mongoose
     const validationError = character.validateSync();
     if (validationError) {
       console.error('Erro de validação do Mongoose:', validationError);
@@ -195,9 +231,6 @@ router.post('/', [
   }
 });
 
-// @route   PUT /api/characters/:id
-// @desc    Atualizar personagem
-// @access  Private
 router.put('/:id', [
   authenticateToken,
   body('name')
@@ -219,7 +252,6 @@ router.put('/:id', [
     .withMessage('HP atual não pode ser negativo')
 ], async (req, res) => {
   try {
-    // Verificar erros de validação
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -239,9 +271,8 @@ router.put('/:id', [
       });
     }
 
-    // Atualizar campos permitidos
     const allowedUpdates = [
-      'name', 'level', 'experience', 'avatarUrl', 'background', 
+      'name', 'level', 'experience', 'avatarUrl', 'avatarData', 'appearanceUrl', 'background', 
       'alignment', 'equipment', 'spells', 'notes'
     ];
 
@@ -251,7 +282,6 @@ router.put('/:id', [
       }
     });
 
-    // Atualizar atributos se fornecidos
     if (req.body.attributes) {
       Object.keys(req.body.attributes).forEach(attr => {
         if (req.body.attributes[attr] !== undefined) {
@@ -260,7 +290,6 @@ router.put('/:id', [
       });
     }
 
-    // Atualizar status de combate se fornecido
     if (req.body.combat) {
       Object.keys(req.body.combat).forEach(stat => {
         if (req.body.combat[stat] !== undefined) {
@@ -283,9 +312,6 @@ router.put('/:id', [
   }
 });
 
-// @route   DELETE /api/characters/:id
-// @desc    Deletar personagem
-// @access  Private
 router.delete('/:id', authenticateToken, async (req, res) => {
   try {
     const character = await Character.findOneAndDelete({
@@ -310,9 +336,6 @@ router.delete('/:id', authenticateToken, async (req, res) => {
   }
 });
 
-// @route   POST /api/characters/:id/heal
-// @desc    Curar personagem
-// @access  Private
 router.post('/:id/heal', [
   authenticateToken,
   body('amount')
@@ -360,9 +383,6 @@ router.post('/:id/heal', [
   }
 });
 
-// @route   POST /api/characters/:id/damage
-// @desc    Causar dano ao personagem
-// @access  Private
 router.post('/:id/damage', [
   authenticateToken,
   body('amount')

@@ -28,7 +28,7 @@ function getEquipsConnection() {
   } else if (primary && primary.readyState) {
     equipsConnCached = primary.useDb('equips', { useCache: true });
   } else {
-    equipsConnCached = mongoose; // fallback (evita crash até conectar)
+    equipsConnCached = mongoose; 
   }
   return equipsConnCached;
 }

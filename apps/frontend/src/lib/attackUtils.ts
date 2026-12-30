@@ -6,7 +6,6 @@ interface AttackRule {
   notas_excecoes_subclasses: string;
 }
 
-// Regras de ataque baseadas no CSV
 const attackRules: AttackRule[] = [
   { id_classe: 1, name_class: "Guerreiro", atributo_principal_ataque: "Força (padrão) OU Destreza (para builds de arquearia/finura)", atributo_conjuracao: "N/A", notas_excecoes_subclasses: "Cavaleiro Arcano (ID 3): Usa Inteligência como atributo de conjuração." },
   { id_classe: 2, name_class: "Mago", atributo_principal_ataque: "Inteligência (para magias de ataque)", atributo_conjuracao: "Inteligência", notas_excecoes_subclasses: "N/A (Todas as escolas usam Inteligência)." },
@@ -22,7 +21,6 @@ const attackRules: AttackRule[] = [
   { id_classe: 12, name_class: "Bruxo", atributo_principal_ataque: "Carisma (para magias de ataque)", atributo_conjuracao: "Carisma", notas_excecoes_subclasses: "Pacto da Lâmina: (Escolha de Nível 3, não é subclasse) permite usar Carisma para ataque e dano com a arma do pacto." },
 ];
 
-// Mapeamento de subclasses especiais que alteram os atributos
 const subclassExceptions: { [key: string]: { attackAttribute?: string; castingAttribute?: string; description: string } } = {
   "Cavaleiro Arcano": { castingAttribute: "Inteligência", description: "Usa Inteligência como atributo de conjuração." },
   "Trapaceiro Arcano": { castingAttribute: "Inteligência", description: "Usa Inteligência como atributo de conjuração." },
@@ -31,12 +29,10 @@ const subclassExceptions: { [key: string]: { attackAttribute?: string; castingAt
   "Domínio de Tempestade": { attackAttribute: "Força", description: "Também pode focar em Força para armas marciais, mas a conjuração é Sabedoria." },
 };
 
-// Função para obter as regras de ataque de uma classe
 export const getAttackRules = (className: string): AttackRule | null => {
   return attackRules.find(rule => rule.name_class === className) || null;
 };
 
-// Função para obter informações de ataque/conjuração considerando subclasse
 export const getAttackInfo = (className: string, subclassName?: string): {
   attackAttribute: string;
   castingAttribute: string;
@@ -56,7 +52,6 @@ export const getAttackInfo = (className: string, subclassName?: string): {
   let castingAttribute = rule.atributo_conjuracao;
   let subclassNote: string | undefined;
 
-  // Verificar se a subclasse tem exceções
   if (subclassName) {
     const exception = subclassExceptions[subclassName];
     if (exception) {
@@ -78,12 +73,10 @@ export const getAttackInfo = (className: string, subclassName?: string): {
   };
 };
 
-// Função para calcular o modificador de ataque baseado no atributo
 export const calculateAttackModifier = (attributeValue: number): number => {
   return Math.floor((attributeValue - 10) / 2);
 };
 
-// Função para obter o valor do atributo baseado no nome
 export const getAttributeValue = (attributeName: string, attributes: {
   strength: number;
   dexterity: number;
@@ -101,12 +94,11 @@ export const getAttributeValue = (attributeName: string, attributes: {
     "Carisma": "charisma"
   };
 
-  // Procurar por correspondências parciais
   for (const [key, value] of Object.entries(attributeMap)) {
     if (attributeName.includes(key)) {
       return attributes[value];
     }
   }
 
-  return 10; // Valor padrão se não encontrar
+  return 10;
 };

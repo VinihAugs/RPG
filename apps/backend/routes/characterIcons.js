@@ -3,12 +3,8 @@ const mongoose = require('mongoose');
 
 const router = express.Router();
 
-// @route   GET /api/character-icons
-// @desc    Buscar todos os ícones de personagem
-// @access  Public
 router.get('/', async (req, res) => {
   try {
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const CharacterIconsCollection = personDb.collection('character_icons');
     
@@ -29,14 +25,10 @@ router.get('/', async (req, res) => {
   }
 });
 
-// @route   GET /api/character-icons/race/:id_raca
-// @desc    Buscar ícones por raça
-// @access  Public
 router.get('/race/:id_raca', async (req, res) => {
   try {
     const { id_raca } = req.params;
     
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const CharacterIconsCollection = personDb.collection('character_icons');
     
@@ -57,14 +49,10 @@ router.get('/race/:id_raca', async (req, res) => {
   }
 });
 
-// @route   GET /api/character-icons/class/:id_classe
-// @desc    Buscar ícones por classe
-// @access  Public
 router.get('/class/:id_classe', async (req, res) => {
   try {
     const { id_classe } = req.params;
     
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const CharacterIconsCollection = personDb.collection('character_icons');
     
@@ -85,14 +73,10 @@ router.get('/class/:id_classe', async (req, res) => {
   }
 });
 
-// @route   GET /api/character-icons/:id_raca/:id_classe/:genero
-// @desc    Buscar ícone específico por raça, classe e gênero
-// @access  Public
 router.get('/:id_raca/:id_classe/:genero', async (req, res) => {
   try {
     const { id_raca, id_classe, genero } = req.params;
     
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const CharacterIconsCollection = personDb.collection('character_icons');
     
@@ -123,12 +107,8 @@ router.get('/:id_raca/:id_classe/:genero', async (req, res) => {
   }
 });
 
-// @route   GET /api/character-icons/combinations
-// @desc    Buscar todas as combinações únicas de raça/classe
-// @access  Public
 router.get('/combinations', async (req, res) => {
   try {
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const CharacterIconsCollection = personDb.collection('character_icons');
     

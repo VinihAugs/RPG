@@ -44,7 +44,6 @@ const raceAbilitySchema = new mongoose.Schema({
   collection: 'race_abilities'
 });
 
-// Índices para busca rápida e relacionamentos
 raceAbilitySchema.index({ id_raca: 1 });
 
 const personConn = getPersonConnection();

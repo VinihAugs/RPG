@@ -21,8 +21,6 @@ const BackgroundEquipmentSchema = new mongoose.Schema({
   }
 });
 
-// Coleção: database "equips", collection "equip_antc"
-// Usamos uma conexão lógica separada para esse database, sem afetar o default
 const equipsConn = getEquipsConnection();
 module.exports = equipsConn.model('BackgroundEquipment', BackgroundEquipmentSchema, 'equip_antc');
 

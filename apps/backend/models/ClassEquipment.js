@@ -16,13 +16,11 @@ const classEquipmentSchema = new mongoose.Schema({
   }
 }, {
   timestamps: true,
-  collection: 'equip_class' // Nome da coleção no MongoDB
+  collection: 'equip_class' 
 });
 
-// Índices para melhor performance
 classEquipmentSchema.index({ id_classe: 1 });
 classEquipmentSchema.index({ nome_classe: 1 });
 
-// Usa a conexão do database "equips" (mesmo padrão do BackgroundEquipment)
 const equipsConn = getEquipsConnection();
 module.exports = equipsConn.model('ClassEquipment', classEquipmentSchema, 'equip_class');

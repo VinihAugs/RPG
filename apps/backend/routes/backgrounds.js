@@ -3,12 +3,8 @@ const mongoose = require('mongoose');
 
 const router = express.Router();
 
-// @route   GET /api/backgrounds
-// @desc    Buscar todos os antecedentes
-// @access  Public
 router.get('/', async (req, res) => {
   try {
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const BackgroundCollection = personDb.collection('antecedente');
     
@@ -29,9 +25,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// @route   GET /api/backgrounds/:id
-// @desc    Buscar um antecedente específico por ID
-// @access  Public
 router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
@@ -43,7 +36,6 @@ router.get('/:id', async (req, res) => {
       });
     }
 
-    // Conectar ao banco 'person' especificamente
     const personDb = mongoose.connection.useDb('person');
     const BackgroundCollection = personDb.collection('antecedente');
     

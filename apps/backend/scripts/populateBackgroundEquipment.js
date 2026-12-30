@@ -1,15 +1,3 @@
-/*
-  Script: populateBackgroundEquipment.js
-  Objetivo: Popular/atualizar a coleção equips.equip_antc a partir da coleção de antecedentes
-            (tentativas de origem: DB 'person' collection 'antecedentes', ou DB atual 'arcane-registry' collection 'antecedentes').
-
-  Uso:
-    NODE_ENV=development node apps/backend/scripts/populateBackgroundEquipment.js
-
-  Pré-requisito:
-    - Variável MONGODB_URI em apps/backend/config.env apontando para o cluster Atlas
-*/
-
 const path = require('path');
 const dotenv = require('dotenv');
 dotenv.config({ path: path.resolve(__dirname, '../config.env') });
@@ -35,19 +23,16 @@ function mapBackgroundToEquipAntc(doc) {
 async function run() {
   console.log('🔌 Conectando ao MongoDB...');
   await mongoose.connect(process.env.MONGODB_URI, {
-    // as opções abaixo são ignoradas em drivers recentes, mas mantidas para retrocompatibilidade
     useNewUrlParser: true,
     useUnifiedTopology: true,
   });
   console.log('✅ Conectado');
 
   try {
-    // DBs e coleções
-    const dbArcane = mongoose.connection; // database conforme MONGODB_URI (ex: arcane-registry)
+    const dbArcane = mongoose.connection;
     const dbPerson = mongoose.connection.useDb('person', { useCache: true });
     const dbEquips = mongoose.connection.useDb('equips', { useCache: true });
 
-    // Possíveis coleções de origem
     const candidates = [
       { db: dbPerson, collName: 'antecedentes' },
       { db: dbArcane, collName: 'antecedentes' },

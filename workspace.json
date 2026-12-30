@@ -1,0 +1,42 @@
+{
+  "name": "rpg-monorepo",
+  "version": "1.0.0",
+  "description": "Sistema completo de gerenciamento de fichas de personagens para D&D 5ª edição",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:frontend": "npm run dev --workspace=apps/frontend",
+    "dev:backend": "npm run dev --workspace=apps/backend",
+    "build": "npm run build --workspace=apps/frontend",
+    "build:frontend": "npm run build --workspace=apps/frontend",
+    "build:backend": "npm run build --workspace=apps/backend",
+    "start": "concurrently \"npm run start:backend\" \"npm run start:frontend\"",
+    "start:frontend": "npm run preview --workspace=apps/frontend",
+    "start:backend": "npm run start --workspace=apps/backend",
+    "lint": "npm run lint --workspace=apps/frontend",
+    "install:all": "npm install && npm install --workspace=apps/frontend && npm install --workspace=apps/backend",
+    "clean": "npm run clean --workspace=apps/frontend && npm run clean --workspace=apps/backend",
+    "test": "npm run test --workspace=apps/frontend && npm run test --workspace=apps/backend"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "keywords": [
+    "rpg",
+    "dnd",
+    "character-sheet",
+    "monorepo",
+    "react",
+    "nodejs",
+    "mongodb"
+  ],
+  "author": "Vinicius",
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  }
+}

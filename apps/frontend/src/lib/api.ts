@@ -571,6 +571,152 @@ class ApiClient {
       return null;
     }
   }
+
+  // Equipamentos por antecedente
+  async getEquipmentByBackground(id_antecedente: number, name?: string): Promise<{
+    choices: Array<{
+      id: string;
+      name: string;
+      description: string;
+      options: Array<{
+        id: number;
+        name: string;
+        description: string;
+      }>;
+    }>;
+    fixed: Array<{
+      id: number;
+      name: string;
+      description: string;
+    }>;
+  } | null> {
+    try {
+      const url = `/equipments/background/${id_antecedente}${name ? `?name=${encodeURIComponent(name)}` : ''}`;
+      console.log('[api] → GET', url, { id_antecedente, name });
+      const response = await this.request<{
+        success: boolean;
+        data: {
+          choices: Array<{
+            id: string;
+            name: string;
+            description: string;
+            options: Array<{
+              id: number;
+              name: string;
+              description: string;
+            }>;
+          }>;
+          fixed: Array<{
+            id: number;
+            name: string;
+            description: string;
+          }>;
+        };
+        }>(url);
+
+      console.log('[api] ← /equipments/background response', response);
+      return response.data;
+    } catch (error) {
+      console.error('[api] ✖ erro getEquipmentByBackground', { id_antecedente, name, error });
+      return null;
+    }
+  }
+
+  // Equipamentos por classe
+  async getEquipmentByClass(id_classe: number): Promise<{
+    choices: Array<{
+      id: string;
+      name: string;
+      description: string;
+      options: Array<{
+        id: number;
+        name: string;
+        description: string;
+      }>;
+    }>;
+    fixed: Array<{
+      id: number;
+      name: string;
+      description: string;
+    }>;
+  } | null> {
+    try {
+      const response = await this.request<{
+        success: boolean;
+        data: {
+          choices: Array<{
+            id: string;
+            name: string;
+            description: string;
+            options: Array<{
+              id: number;
+              name: string;
+              description: string;
+            }>;
+          }>;
+          fixed: Array<{
+            id: number;
+            name: string;
+            description: string;
+          }>;
+        };
+      }>(`/equipments/class/${id_classe}`);
+
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao buscar equipamentos da classe:', error);
+      return null;
+    }
+  }
+
+  // Opções de equipamento específico
+  async getEquipmentOptions(choiceId: string): Promise<Array<{
+    id: number;
+    name: string;
+    description: string;
+    type: string;
+  }> | null> {
+    try {
+      const response = await this.request<{
+        success: boolean;
+        data: Array<{
+          id: number;
+          name: string;
+          description: string;
+          type: string;
+        }>;
+      }>(`/equipments/options/${choiceId}`);
+
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao buscar opções de equipamento:', error);
+      return null;
+    }
+  }
+
+  // Buscar classes
+  async getClasses(): Promise<Array<{
+    _id: string;
+    id: number;
+    name_class: string;
+  }>> {
+    try {
+      const response = await this.request<{
+        success: boolean;
+        data: Array<{
+          _id: string;
+          id: number;
+          name_class: string;
+        }>;
+        count: number;
+      }>('/classes');
+
+      return response.data;
+    } catch (error) {
+      console.error('Erro ao buscar classes:', error);
+      return [];
+    }
+  }
 }
 
 // Instância singleton da API

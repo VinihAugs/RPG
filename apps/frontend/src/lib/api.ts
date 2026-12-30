@@ -1,0 +1,540 @@
+// API Client para o backend MongoDB
+import { queryClient } from "./query";
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? "http://127.0.0.1:3001/api" : "/api");
+localStorage.removeItem("rpg_auth_token");
+
+// Tipos de dados
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  avatar?: string;
+  lastLogin?: string;
+  createdAt: string;
+}
+
+export interface Character {
+  _id: string;
+  __v: number;
+  userId: string;
+  name: string;
+  race: string;
+  class: string;
+  level: number;
+  experience: number;
+  attributes: {
+    strength: number;
+    dexterity: number;
+    constitution: number;
+    intelligence: number;
+    wisdom: number;
+    charisma: number;
+  };
+  combat: {
+    maxHp: number;
+    currentHp: number;
+    armorClass: number;
+  };
+  avatarUrl?: string | null;
+  background?: string;
+  alignment?: string;
+  equipment?: Array<{
+    name: string;
+    type?: string;
+    description?: string;
+    quantity: number;
+  }>;
+  spells?: Array<{
+    name: string;
+    level: number;
+    description?: string;
+    prepared: boolean;
+  }>;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CharacterPatch = Partial<
+  Pick<
+    Character,
+    | "name"
+    | "race"
+    | "class"
+    | "level"
+    | "experience"
+    | "attributes"
+    | "equipment"
+    | "spells"
+    | "notes"
+    | "background"
+    | "alignment"
+    | "avatarUrl"
+  >
+> & { combat?: Pick<Character["combat"], "currentHp">; version?: number };
+export interface AuthResponse {
+  message: string;
+  token: string;
+  user: User;
+}
+
+export interface GoogleAuthData {
+  credential: string;
+}
+
+export interface ApiError {
+  message: string;
+  errors?: Array<{
+    field: string;
+    message: string;
+  }>;
+}
+
+// Classe para gerenciar tokens
+class TokenManager {
+  private static TOKEN_KEY = "rpg_auth_token";
+
+  static getToken(): string | null {
+    return sessionStorage.getItem(this.TOKEN_KEY);
+  }
+
+  static setToken(token: string): void {
+    queryClient.clear();
+    sessionStorage.setItem(this.TOKEN_KEY, token);
+  }
+
+  static removeToken(): void {
+    queryClient.clear();
+    sessionStorage.removeItem(this.TOKEN_KEY);
+  }
+
+  static isAuthenticated(): boolean {
+    return !!this.getToken();
+  }
+}
+
+// Classe principal da API
+class ApiClient {
+  private baseURL: string;
+
+  constructor(baseURL: string = API_BASE_URL) {
+    this.baseURL = baseURL;
+  }
+
+  private async request<T>(
+    endpoint: string,
+    options: RequestInit = {},
+  ): Promise<T> {
+    const token = TokenManager.getToken();
+
+    const config: RequestInit = {
+      headers: {
+        "Content-Type": "application/json",
+        ...(token && { Authorization: `Bearer ${token}` }),
+        ...options.headers,
+      },
+      ...options,
+    };
+
+    const response = await fetch(`${this.baseURL}${endpoint}`, config);
+
+    if (token !== TokenManager.getToken()) throw Error("Sessão alterada");
+    if (response.status === 401 && token) {
+      TokenManager.removeToken();
+      window.location.replace("/auth");
+    }
+    if (!response.ok) {
+      const error: ApiError = await response.json();
+      throw new Error(error.message || "Erro na requisição");
+    }
+
+    return response.json();
+  }
+
+  // Métodos de autenticação
+  async register(data: {
+    name: string;
+    email: string;
+    password: string;
+  }): Promise<AuthResponse> {
+    const response = await this.request<AuthResponse>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+
+    TokenManager.setToken(response.token);
+    return response;
+  }
+
+  async login(data: {
+    email: string;
+    password: string;
+  }): Promise<AuthResponse> {
+    const response = await this.request<AuthResponse>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+
+    TokenManager.setToken(response.token);
+    return response;
+  }
+
+  async loginWithGoogle(data: GoogleAuthData): Promise<AuthResponse> {
+    const response = await this.request<AuthResponse>("/auth/google", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+
+    TokenManager.setToken(response.token);
+    return response;
+  }
+
+  async logout(): Promise<void> {
+    TokenManager.removeToken();
+  }
+
+  async getCurrentUser(): Promise<{ user: User }> {
+    return this.request<{ user: User }>("/auth/me");
+  }
+
+  async updateProfile(data: {
+    name?: string;
+    avatar?: string;
+  }): Promise<{ message: string; user: User }> {
+    return this.request<{ message: string; user: User }>("/auth/profile", {
+      method: "PUT",
+      body: JSON.stringify(data),
+    });
+  }
+
+  async changePassword(data: {
+    currentPassword: string;
+    newPassword: string;
+  }): Promise<{ message: string }> {
+    return this.request<{ message: string }>("/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify(data),
+    });
+  }
+
+  // Métodos de personagens
+  async getCharacters(page: number, signal: AbortSignal) {
+    return this.request<{
+      characters: Pick<Character, "_id" | "name" | "avatarUrl">[];
+      more: boolean;
+    }>("/characters?page=" + page, { signal });
+  }
+  async getCharacter(id: string, signal: AbortSignal) {
+    if (!/^[a-f0-9]{24}$/.test(id)) throw Error("ID inválido");
+    return this.request<{ character: Character }>("/characters/" + id, {
+      signal,
+    });
+  }
+  async createCharacter(data: {
+    name: string;
+    race: string;
+    class: string;
+    level?: number;
+    experience?: number;
+    attributes?: {
+      strength?: number;
+      dexterity?: number;
+      constitution?: number;
+      intelligence?: number;
+      wisdom?: number;
+      charisma?: number;
+    };
+    avatarUrl?: string;
+    background?: string;
+    alignment?: string;
+  }): Promise<{ message: string; character: Character }> {
+    return this.request<{ message: string; character: Character }>(
+      "/characters",
+      {
+        method: "POST",
+        body: JSON.stringify(data),
+      },
+    );
+  }
+
+  async updateCharacter(
+    id: string,
+    data: CharacterPatch,
+  ): Promise<{ message: string; character: Character }> {
+    return this.request<{ message: string; character: Character }>(
+      `/characters/${id}`,
+      {
+        method: "PUT",
+        body: JSON.stringify(data),
+      },
+    );
+  }
+
+  async deleteCharacter(id: string): Promise<{ message: string }> {
+    return this.request<{ message: string }>(`/characters/${id}`, {
+      method: "DELETE",
+    });
+  }
+
+  async healCharacter(
+    id: string,
+    amount: number,
+  ): Promise<{ message: string; character: Character }> {
+    return this.request<{ message: string; character: Character }>(
+      `/characters/${id}/heal`,
+      {
+        method: "POST",
+        body: JSON.stringify({ amount }),
+      },
+    );
+  }
+
+  async damageCharacter(
+    id: string,
+    amount: number,
+  ): Promise<{ message: string; character: Character }> {
+    return this.request<{ message: string; character: Character }>(
+      `/characters/${id}/damage`,
+      {
+        method: "POST",
+        body: JSON.stringify({ amount }),
+      },
+    );
+  }
+
+  // Métodos de usuário
+  async getUserStats(): Promise<{
+    stats: {
+      characterCount: number;
+      averageLevel: number;
+      totalLevels: number;
+      classStats: Array<{ _id: string; count: number }>;
+      raceStats: Array<{ _id: string; count: number }>;
+    };
+    recentCharacters: Character[];
+  }> {
+    return this.request<{
+      stats: {
+        characterCount: number;
+        averageLevel: number;
+        totalLevels: number;
+        classStats: Array<{ _id: string; count: number }>;
+        raceStats: Array<{ _id: string; count: number }>;
+      };
+      recentCharacters: Character[];
+    }>("/users/stats");
+  }
+
+  async exportUserData(): Promise<Blob> {
+    const response = await fetch(`${this.baseURL}/users/export`, {
+      headers: {
+        Authorization: `Bearer ${TokenManager.getToken()}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error("Erro ao exportar dados");
+    }
+
+    return response.blob();
+  }
+
+  // Classes de personagem (com cache)
+  private classesCache: { id: number; name_class: string }[] | null = null;
+
+  async getCharacterClasses(): Promise<{ id: number; name_class: string }[]> {
+    // Retornar cache se disponível
+    if (this.classesCache) {
+      return this.classesCache;
+    }
+
+    const response = await this.request<{
+      success: boolean;
+      data: { id: number; name_class: string }[];
+      count: number;
+    }>("/classes");
+
+    // Armazenar no cache
+    this.classesCache = response.data;
+    return response.data;
+  }
+
+  // Raças de personagem (com cache)
+  private racesCache:
+    { id: number; raca_subraca: string; deslocamento: string }[] | null = null;
+
+  async getRaces(): Promise<
+    { id: number; raca_subraca: string; deslocamento: string }[]
+  > {
+    // Retornar cache se disponível
+    if (this.racesCache) {
+      return this.racesCache;
+    }
+
+    const response = await this.request<{
+      success: boolean;
+      data: { id: number; raca_subraca: string; deslocamento: string }[];
+      count: number;
+    }>("/races");
+
+    // Armazenar no cache
+    this.racesCache = response.data;
+    return response.data;
+  }
+
+  // Buscar raça completa com atributos e habilidades
+  async getRaceComplete(id: number): Promise<unknown> {
+    const response = await this.request<{
+      success: boolean;
+      data: unknown;
+    }>(`/races/${id}/complete`);
+
+    return response.data;
+  }
+
+  // Ícones de personagem (com cache)
+  private characterIconsCache:
+    | {
+        id_raca: number;
+        id_classe: number;
+        genero: string;
+        imagem_arquivo_placeholder: string;
+      }[]
+    | null = null;
+
+  async getCharacterIcons(): Promise<
+    {
+      id_raca: number;
+      id_classe: number;
+      genero: string;
+      imagem_arquivo_placeholder: string;
+    }[]
+  > {
+    // Retornar cache se disponível
+    if (this.characterIconsCache) {
+      return this.characterIconsCache;
+    }
+
+    const response = await this.request<{
+      success: boolean;
+      data: {
+        id_raca: number;
+        id_classe: number;
+        genero: string;
+        imagem_arquivo_placeholder: string;
+      }[];
+      count: number;
+    }>("/character-icons");
+
+    // Armazenar no cache
+    this.characterIconsCache = response.data;
+    return response.data;
+  }
+
+  // Buscar ícone específico por raça, classe e gênero
+  async getCharacterIcon(
+    id_raca: number,
+    id_classe: number,
+    genero: string,
+  ): Promise<{
+    id_raca: number;
+    id_classe: number;
+    genero: string;
+    imagem_arquivo_placeholder: string;
+  } | null> {
+    try {
+      const response = await this.request<{
+        success: boolean;
+        data: {
+          id_raca: number;
+          id_classe: number;
+          genero: string;
+          imagem_arquivo_placeholder: string;
+        };
+      }>(`/character-icons/${id_raca}/${id_classe}/${genero}`);
+
+      return response.data;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  // Buscar ícones por raça
+  async getCharacterIconsByRace(
+    id_raca: number,
+  ): Promise<
+    {
+      id_raca: number;
+      id_classe: number;
+      genero: string;
+      imagem_arquivo_placeholder: string;
+    }[]
+  > {
+    const response = await this.request<{
+      success: boolean;
+      data: {
+        id_raca: number;
+        id_classe: number;
+        genero: string;
+        imagem_arquivo_placeholder: string;
+      }[];
+      count: number;
+    }>(`/character-icons/race/${id_raca}`);
+
+    return response.data;
+  }
+
+  // Buscar ícones por classe
+  async getCharacterIconsByClass(
+    id_classe: number,
+  ): Promise<
+    {
+      id_raca: number;
+      id_classe: number;
+      genero: string;
+      imagem_arquivo_placeholder: string;
+    }[]
+  > {
+    const response = await this.request<{
+      success: boolean;
+      data: {
+        id_raca: number;
+        id_classe: number;
+        genero: string;
+        imagem_arquivo_placeholder: string;
+      }[];
+      count: number;
+    }>(`/character-icons/class/${id_classe}`);
+
+    return response.data;
+  }
+
+  // Buscar combinações únicas de raça/classe
+  async getCharacterIconCombinations(): Promise<
+    {
+      _id: { id_raca: number; id_classe: number };
+      generos: string[];
+      total: number;
+    }[]
+  > {
+    const response = await this.request<{
+      success: boolean;
+      data: {
+        _id: { id_raca: number; id_classe: number };
+        generos: string[];
+        total: number;
+      }[];
+      count: number;
+    }>("/character-icons/combinations");
+
+    return response.data;
+  }
+}
+
+// Instância singleton da API
+export const api = new ApiClient();
+
+// Exportar TokenManager para uso em outros lugares
+export { TokenManager };

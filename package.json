@@ -1,0 +1,55 @@
+{
+  "name": "arcane-registry-monorepo",
+  "version": "1.0.0",
+  "description": "Arcane Registry - Sistema completo de gerenciamento de fichas de personagens para D&D 5ª edição",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:frontend": "npm run dev --workspace=apps/frontend",
+    "dev:backend": "npm run dev --workspace=apps/backend",
+    "build": "npm run build --workspace=apps/frontend",
+    "build:frontend": "npm run build --workspace=apps/frontend",
+    "start": "npm run start:backend",
+    "start:frontend": "npm run preview --workspace=apps/frontend",
+    "start:backend": "npm run start --workspace=apps/backend",
+    "lint": "npm run lint -w apps/frontend && eslint apps/backend",
+    "test": "node --test tests/*.test.cjs",
+    "typecheck": "tsc -p apps/frontend/tsconfig.app.json && tsc -p apps/frontend/tsconfig.node.json",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "concurrently": "^9",
+    "@playwright/test": "^1.55",
+    "@axe-core/playwright": "^4",
+    "supertest": "^7",
+    "mongodb-memory-server-core": "^12.1.0",
+    "prettier": "^3",
+    "eslint": "^9",
+    "@eslint/js": "^9",
+    "globals": "^16"
+  },
+  "keywords": [
+    "arcane-registry",
+    "dnd",
+    "character-sheet",
+    "monorepo",
+    "react",
+    "nodejs",
+    "mongodb"
+  ],
+  "author": "Vinicius",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.14.0",
+    "npm": ">=10"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "7.0.24"
+    }
+  }
+}

@@ -224,16 +224,37 @@ test("registro, ficha, sessão e isolamento", async ({ page }, info) => {
   const opener = button(
     t("characters.deleteName").replace("{{name}}", "Lyra da Lua"),
   );
+  const dialog = page.getByRole("alertdialog", { includeHidden: true });
+  const cancel = button(t("common.cancel"));
+  const confirm = button(t("characters.delete"));
+  const expectRestored = async () => {
+    await expect(dialog).toHaveCount(0);
+    await expect(opener).toBeVisible();
+    await expect(opener).toBeFocused();
+  };
+
   await opener.click();
-  await expect(button(t("common.cancel"))).toBeFocused();
+  await expect(cancel).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(opener).toBeFocused();
+  await expectRestored();
+
+  await page.keyboard.press("Enter");
+  await expect(cancel).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(confirm).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(cancel).toBeFocused();
+  await cancel.click();
+  await expectRestored();
+
   await opener.click();
-  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await expect(dialog).toBeVisible();
   await scan();
   await checkWidth();
-  await button(t("characters.delete")).click();
+  await confirm.click();
+  await expect(dialog).toHaveCount(0);
   await expect(page.getByText("Lyra da Lua")).toHaveCount(0);
+  await expect(button(t("characters.done"))).toBeFocused();
   await page.reload();
   await expect(button(t("auth.logout"))).toBeVisible();
   await expect(page.getByText("Lyra da Lua")).toHaveCount(0);

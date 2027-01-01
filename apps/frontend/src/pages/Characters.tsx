@@ -37,6 +37,7 @@ const Characters = () => {
       queryClient.invalidateQueries({ queryKey: ["characters"] }),
   });
   const [managingMode, setManagingMode] = useState(false);
+  const manageButton = useRef<HTMLButtonElement | null>(null);
   const deleteOpener = useRef<HTMLButtonElement | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [characterToDelete, setCharacterToDelete] = useState<Pick<
@@ -59,6 +60,8 @@ const Characters = () => {
 
   const handleDeleteCharacter = async () => {
     if (!characterToDelete) return;
+    // The confirmed row can disappear after Radix restores focus.
+    deleteOpener.current = null;
 
     try {
       await remove.mutateAsync(characterToDelete._id);
@@ -229,6 +232,7 @@ const Characters = () => {
           <Button
             variant="outline"
             size="lg"
+            ref={manageButton}
             onClick={() => setManagingMode(!managingMode)}
             className="px-8 z-10"
           >
@@ -240,10 +244,24 @@ const Characters = () => {
       {/* Dialog de Confirmação de Exclusão */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent
-          onCloseAutoFocus={(event) => {
-            if (deleteOpener.current?.isConnected) {
+          onKeyDown={(event) => {
+            // Cancel can receive focus before Radix registers the top layer.
+            if (
+              event.key === "Escape" &&
+              !event.defaultPrevented &&
+              !event.nativeEvent.isComposing
+            ) {
               event.preventDefault();
-              deleteOpener.current.focus();
+              setDeleteDialogOpen(false);
+            }
+          }}
+          onCloseAutoFocus={(event) => {
+            const target = deleteOpener.current?.isConnected
+              ? deleteOpener.current
+              : manageButton.current;
+            if (target) {
+              event.preventDefault();
+              target.focus();
             }
           }}
         >

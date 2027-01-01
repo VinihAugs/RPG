@@ -8,6 +8,8 @@ Guarde as fichas entre sessões de RPG. Crie personagens, atualize vida e atribu
 
 A interface inclui português brasileiro, inglês e japonês. O seletor no topo usa o idioma inicial do navegador, com fallback pt-BR, e salva somente a preferência de idioma em localStorage. i18next e react-i18next carregam os catálogos locais. Identificadores de domínio mapeiam os valores antigos em português sem alterar o banco. Nomes, itens, magias e notas dos jogadores permanecem intactos.
 
+[Arcane Legacy · comparativo visual e testes](docs/redesign/README.md)
+
 ![Ficha](docs/screens/sheet.png)
 
 [Login](docs/screens/login.png) · [Personagens](docs/screens/characters.png) · [Dados](docs/screens/dice.png) · [Mobile](docs/screens/mobile.png)

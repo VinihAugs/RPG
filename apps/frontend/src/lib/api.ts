@@ -229,7 +229,10 @@ class ApiClient {
   // Métodos de personagens
   async getCharacters(page: number, signal: AbortSignal) {
     return this.request<{
-      characters: Pick<Character, "_id" | "name" | "avatarUrl">[];
+      characters: Pick<
+        Character,
+        "_id" | "name" | "avatarUrl" | "race" | "class" | "level"
+      >[];
       more: boolean;
     }>("/characters?page=" + page, { signal });
   }

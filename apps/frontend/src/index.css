@@ -2,81 +2,574 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
-
 @layer base {
   :root {
-    /* D&D Fantasy Theme - Dark & Mystical */
-    --background: 270 40% 8%;
-    --foreground: 45 100% 95%;
-
-    --card: 270 35% 12%;
-    --card-foreground: 45 100% 95%;
-
-    --popover: 270 40% 10%;
-    --popover-foreground: 45 100% 95%;
-
-    /* Primary - Mystical Purple */
-    --primary: 270 70% 50%;
-    --primary-foreground: 45 100% 95%;
-    --primary-glow: 270 80% 65%;
-
-    /* Secondary - Magical Gold */
-    --secondary: 45 90% 55%;
-    --secondary-foreground: 270 40% 8%;
-
-    --muted: 270 25% 20%;
-    --muted-foreground: 45 60% 70%;
-
-    /* Accent - Amber/Bronze */
-    --accent: 35 80% 50%;
-    --accent-foreground: 270 40% 8%;
-
-    --destructive: 0 70% 50%;
-    --destructive-foreground: 45 100% 95%;
-
-    --border: 270 30% 25%;
-    --input: 270 30% 18%;
-    --ring: 270 70% 50%;
-
-    --radius: 0.75rem;
-
-    /* Gradients */
-    --gradient-hero: linear-gradient(135deg, hsl(270 70% 30%), hsl(270 50% 15%));
-    --gradient-card: linear-gradient(135deg, hsl(270 35% 12%), hsl(270 30% 10%));
-    --gradient-mystical: linear-gradient(135deg, hsl(270 70% 50%), hsl(45 90% 55%));
-    
-    /* Shadows */
-    --shadow-glow: 0 0 30px hsl(270 70% 50% / 0.4);
-    --shadow-card: 0 10px 40px hsl(270 40% 5% / 0.6);
-    
-    /* Transitions */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    color-scheme: dark;
+    --background: 216 27.78% 7.06%;
+    --foreground: 42.58 46.27% 86.86%;
+    --card: 198.46 19.4% 13.14%;
+    --card-foreground: var(--foreground);
+    --popover: 201.18 17.89% 18.63%;
+    --popover-foreground: var(--foreground);
+    --primary: 37.66 46.53% 60.39%;
+    --primary-foreground: var(--background);
+    --primary-glow: 39 69% 76%;
+    --secondary: 158.11 64.37% 51.57%;
+    --secondary-foreground: var(--background);
+    --muted: var(--popover);
+    --muted-foreground: 154.29 4.09% 66.47%;
+    --accent: var(--secondary);
+    --accent-foreground: var(--background);
+    --destructive: 350 58% 41%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 39.13 18.4% 24.51%;
+    --input: 40 12% 46%;
+    --ring: 40 94% 76%;
+    --radius: 0.55rem;
+    --gold: hsl(var(--primary));
+    --cream: hsl(var(--foreground));
+    --emerald: hsl(var(--accent));
+    --line: hsl(var(--border));
+    --paper: #efe3ca;
+    --ink: #30251e;
+    --wine: #382733;
+    --display: Georgia, "Yu Mincho", "Hiragino Mincho ProN", serif;
+    --gradient-hero: linear-gradient(120deg, #0d1117, #1b2428);
+    --gradient-card: linear-gradient(#263236, #171f22);
+    --gradient-mystical: linear-gradient(110deg, #ede4ce, #c9a66b);
+    --shadow-glow: 0 3px 18px #c9a66b19;
+    --shadow-card: 0 18px 42px #02060847;
+    --transition-smooth:
+      color 0.16s, background-color 0.16s, border-color 0.16s;
   }
-
-  .dark {
-    /* Dark mode same as light for this theme */
-    --background: 270 40% 8%;
-    --foreground: 45 100% 95%;
-  }
-}
-
-@layer base {
   * {
     @apply border-border;
   }
-
   body {
     @apply bg-background text-foreground;
+    font-family:
+      "Segoe UI", system-ui, "Yu Gothic UI", "Hiragino Kaku Gothic ProN",
+      "Noto Sans JP", sans-serif;
+  }
+}
+:lang(ja) {
+  line-break: strict;
+}
+h1,
+h2,
+h3,
+p,
+legend,
+label,
+dd,
+dt {
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3,
+.wordmark,
+.portrait-name,
+.vitals dd,
+.abilities dd,
+.die {
+  font-family: var(--display);
+}
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+input,
+textarea,
+fieldset,
+select {
+  min-width: 0;
+}
+button,
+summary,
+select {
+  touch-action: manipulation;
+}
+[role="tab"],
+button {
+  white-space: normal;
+  line-height: 1.35;
+}
+:focus-visible {
+  outline: 3px solid hsl(var(--ring)) !important;
+  outline-offset: 3px;
+}
+button.bg-primary {
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px #fff5,
+    inset 0 -2px #422b1133;
+}
+button.bg-primary:enabled:hover {
+  background: #e0be81;
+}
+.registry-width {
+  width: min(1180px, 90%);
+  margin-inline: auto;
+}
+.registry-bar {
+  background: #10171b;
+  border-bottom: 1px solid var(--line);
+}
+.registry-bar .registry-width,
+.wordmark,
+.gallery-actions,
+.sheet-tools,
+.rule,
+.inscription,
+.vitals dt,
+.ledger-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.registry-bar .registry-width {
+  min-height: 72px;
+  justify-content: space-between;
+}
+.wordmark {
+  font-weight: 600;
+  font-size: 22px;
+  color: var(--cream);
+  letter-spacing: 0.01em;
+}
+.registry-bar label {
+  color: #ccc4b3;
+}
+.registry-bar select {
+  border: 1px solid #736249;
+  background: #192225;
+  min-height: 40px;
+  padding: 6px 10px;
+  color: var(--cream);
+}
+/* Cover */
+.portal,
+.gate,
+.gallery,
+.sheet,
+.new-sheet {
+  min-height: calc(100dvh - 72px);
+}
+.portal,
+.gate,
+.vista,
+.gallery {
+  position: relative;
+  isolation: isolate;
+}
+.landscape,
+.vista:after,
+.gate:after,
+.veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.landscape {
+  background-position: 73% 45%;
+  filter: sepia(0.6) saturate(0.78);
+}
+.vista:after,
+.gate:after {
+  content: "";
+  background:
+    linear-gradient(90deg, #0b1117fa, #0e181ee8 25%, #13232d12 73%),
+    linear-gradient(transparent 62%, #0d1117);
+}
+.vista .registry-width {
+  padding-block: clamp(60px, 9vh, 125px) 110px;
+}
+.inscription,
+.rule {
+  color: var(--gold);
+  gap: 12px;
+  justify-content: center;
+}
+.inscription span,
+.rule:before,
+.rule:after {
+  content: "";
+  height: 1px;
+  width: 70px;
+  background: linear-gradient(to right, transparent, var(--gold));
+}
+.inscription span:last-child,
+.rule:after {
+  transform: rotate(180deg);
+}
+.vista .inscription {
+  width: fit-content;
+}
+.vista h1 {
+  font-size: clamp(72px, 7.8vw, 116px);
+  line-height: 0.89;
+  letter-spacing: -0.055em;
+  font-weight: 500;
+  margin: 18px 0 26px;
+}
+.vista em {
+  font-style: normal;
+  color: #e4c38a;
+}
+.vista p {
+  font-size: clamp(17px, 1.5vw, 21px);
+  max-width: 425px;
+  color: #f6ead3;
+  line-height: 1.55;
+}
+.vista button {
+  min-height: 52px;
+  font-size: 16px;
+  margin-top: 28px;
+  gap: 18px;
+}
+.features {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: -45px;
+}
+.features article,
+.portrait,
+.login-panel,
+.profile,
+.creation > div > div,
+.dice-tray,
+.scribe {
+  border: 1px solid #69573b;
+  border-radius: 12px;
+  background: var(--gradient-card);
+  box-shadow: var(--shadow-card);
+}
+.features article {
+  padding: 25px;
+  position: relative;
+}
+.features article:after,
+.portrait:after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  border: 1px solid #cfb68926;
+  border-radius: 8px;
+}
+.seal {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #ae8e5caa;
+  border-radius: 50%;
+  color: #e7c587;
+  background: #151e22;
+}
+.features h2 {
+  font-size: 22px;
+  color: #f3dfb9;
+  margin: 15px 0 6px;
+}
+.features p,
+.portrait small {
+  font-size: 14px;
+  color: #c3c6c3;
+  line-height: 1.65;
+}
+.portal > .inscription {
+  padding: 34px 0;
+}
+/* Entry and collection */
+.gate:after {
+  background:
+    linear-gradient(90deg, #0d1117ed, #111d26a3 47%, #12172015),
+    linear-gradient(transparent, #0d111798);
+}
+.gate-content {
+  display: flex;
+  align-items: center;
+  padding: 44px 0;
+  min-height: inherit;
+}
+.login-panel {
+  width: min(460px, 100%);
+  margin-left: 6%;
+  background: #182227fa;
+  border-top: 2px solid var(--gold);
+}
+.login-panel [role="tablist"] {
+  background: #10171b;
+  height: auto;
+  padding: 5px;
+}
+.login-panel [role="tab"] {
+  min-height: 40px;
+}
+.login-panel [role="tab"][data-state="active"],
+.ledger-tabs [role="tab"][data-state="active"] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px #d8b984;
+}
+.login-panel button[type="submit"] {
+  min-height: 46px;
+}
+.login-panel small {
+  display: block;
+  color: #c5ccc7;
+}
+.gallery {
+  padding: 88px 5% 55px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 34px;
+  background-position: center;
+}
+.veil {
+  background: linear-gradient(#0e161ce6, #0c151bc9, #0d1117fa);
+}
+.gallery-title {
+  text-align: center;
+  font-size: clamp(32px, 4vw, 56px);
+  line-height: 1.14;
+  max-width: 900px;
+  text-wrap: balance;
+}
+.gallery > button {
+  background: #10181d;
+  color: #e9dcc1;
+}
+.gallery-actions {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.portraits {
+  width: min(1100px, 100%);
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.portraits p {
+  width: 100%;
+  color: var(--cream);
+}
+.portrait {
+  width: min(245px, 100%);
+  padding: 28px 18px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+}
+.portrait:has([role="button"]):hover,
+.portrait:focus-within,
+.add-portrait:hover {
+  border-color: var(--gold);
+}
+.portrait img,
+.likeness img {
+  filter: sepia(0.74) hue-rotate(325deg) saturate(0.8);
+}
+.portrait > div > div:first-child,
+.add-portrait > button {
+  border-width: 2px;
+  border-color: #977744;
+  background: #151b20;
+}
+.portrait-name,
+.add-portrait > span {
+  font-size: 22px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  margin: 23px 0 6px;
+  color: #f0d5a5;
+}
+.portrait [role="button"]:after,
+.add-portrait > button:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.portrait:has([role="button"]) > div {
+  position: static;
+}
+.add-portrait {
+  background: #121b20eb;
+  justify-content: center;
+  border-style: dashed;
+}
+.add-portrait > button svg {
+  color: var(--gold);
+}
+.gallery-actions button {
+  min-height: 44px;
+}
+.gallery > button:hover {
+  background: var(--emerald);
+  color: hsl(var(--background));
+}
+@media (max-width: 480px) {
+  [role="alertdialog"] {
+    width: 92%;
+    border-radius: 10px;
+  }
+}
+.new-sheet {
+  padding-block: 30px 60px;
+}
+.creation > div > div {
+  min-width: 0;
+}
+.creation h3 {
+  color: #e8ce9d;
+}
+.portrait-name,
+.portrait small {
+  max-width: 100%;
+}
+.portrait button[aria-label] {
+  min-width: 40px;
+  min-height: 40px;
+}
+@media (max-width: 410px) {
+  .creation > div > div > div {
+    padding-inline: 14px;
+  }
+  .scribe button {
+    margin-block: 6px;
   }
 }
 
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important}}
-
-:lang(ja) {font-family: system-ui, "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;line-break:strict}
-h1,h2,h3,p,legend,label {overflow-wrap:anywhere}
-[role=tab] {white-space:normal;line-height:1.35}
-input,textarea,fieldset {min-width:0}
-@media(max-width:480px){button{max-width:100%;white-space:normal!important;height:auto;min-height:2.5rem}}
+@media (max-width: 920px) {
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vista p {
+    max-width: 45%;
+  }
+  .login-panel {
+    margin: 0 auto;
+  }
+  .gate:after {
+    background: #0d111798;
+  }
+}
+@media (max-width: 640px) {
+  .registry-width {
+    width: 92%;
+  }
+  .wordmark {
+    font-size: 17px;
+    gap: 6px;
+  }
+  .wordmark img {
+    width: 26px;
+  }
+  .registry-bar .registry-width {
+    min-height: 62px;
+  }
+  .registry-bar label span,
+  .registry-bar label svg {
+    display: none;
+  }
+  .registry-bar select {
+    font-size: 14px;
+    max-width: 122px;
+    padding: 6px;
+  }
+  .vista .landscape {
+    height: 270px;
+    background-position: 85% center;
+  }
+  .vista:after {
+    background: linear-gradient(transparent 65px, #0d1117 266px);
+  }
+  .vista .registry-width {
+    padding: 173px 0 78px;
+    text-align: center;
+  }
+  .vista .inscription {
+    margin: auto;
+  }
+  .vista h1 {
+    font-size: 66px;
+    margin: 14px 0 20px;
+  }
+  .vista p {
+    max-width: 340px;
+    margin: auto;
+    font-size: 17px;
+  }
+  .features {
+    gap: 10px;
+    grid-template-columns: 1fr;
+  }
+  .features article {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 3px 16px;
+    padding: 19px;
+  }
+  .features .seal {
+    grid-row: span 2;
+    width: 42px;
+    height: 42px;
+  }
+  .features h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+  .features p {
+    font-size: 13px;
+  }
+  .gallery {
+    padding-top: 80px;
+    gap: 23px;
+  }
+  .portrait {
+    width: 100%;
+    padding: 18px;
+  }
+  .portrait-name,
+  .add-portrait > span {
+    margin-top: 18px;
+  }
+  .gate-content {
+    padding: 22px 0;
+  }
+  .login-panel > div {
+    padding-inline: 18px;
+  }
+  input:not([type="checkbox"]),
+  textarea {
+    font-size: 16px;
+  }
+  button {
+    max-width: 100%;
+    white-space: normal !important;
+    min-height: 40px;
+    height: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

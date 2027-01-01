@@ -1,7 +1,8 @@
+import { term, number } from "@/i18n";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "../lib/query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, Character } from "../lib/api";
 import { Button } from "../components/ui/button";
@@ -36,6 +37,7 @@ const Characters = () => {
       queryClient.invalidateQueries({ queryKey: ["characters"] }),
   });
   const [managingMode, setManagingMode] = useState(false);
+  const deleteOpener = useRef<HTMLButtonElement | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [characterToDelete, setCharacterToDelete] = useState<Pick<
     Character,
@@ -87,10 +89,10 @@ const Characters = () => {
 
   if (list.isError)
     return (
-      <>
+      <div className="error-panel">
         <Button onClick={handleLogout}>{t("auth.logout")}</Button>
         <Button onClick={() => list.refetch()}>{t("characters.retry")}</Button>
-      </>
+      </div>
     );
   if (list.isPending) {
     return (
@@ -107,11 +109,11 @@ const Characters = () => {
   return (
     <>
       <div
-        className="min-h-screen flex flex-col items-center justify-center px-4 py-24 relative bg-cover bg-center bg-no-repeat"
+        className="gallery bg-cover"
         style={{ backgroundImage: `url("${dungeonBg}")` }}
       >
         {/* Overlay escuro para melhorar legibilidade */}
-        <div className="absolute inset-0 bg-background/70" />
+        <div className="veil" />
 
         {/* Botão de Logout */}
         <Button
@@ -124,22 +126,17 @@ const Characters = () => {
         </Button>
 
         {/* Título */}
-        <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-16 text-center z-10">
-          {t("characters.question")}
-        </h1>
+        <h1 className="gallery-title">{t("characters.question")}</h1>
 
         {/* Avatares dos Personagens */}
-        <div className="flex flex-wrap items-center justify-center gap-8 mb-12 max-w-4xl z-10">
+        <div className="portraits">
           {!characters.length && (
             <p role="status" className="text-center text-muted-foreground">
               {t("characters.empty")}
             </p>
           )}
           {characters.map((character) => (
-            <div
-              key={character._id}
-              className="flex flex-col items-center gap-3 group relative"
-            >
+            <div key={character._id} className="portrait group">
               <div
                 className={`relative ${managingMode ? "cursor-default" : "cursor-pointer"}`}
                 role={managingMode ? undefined : "button"}
@@ -171,7 +168,7 @@ const Characters = () => {
                         name: character.name,
                       })}
                       variant="secondary"
-                      className="h-8 w-8 rounded-full"
+                      className="h-10 w-10 rounded-full"
                       onClick={() => handleSelectCharacter(character._id)}
                     >
                       <Pencil className="h-4 w-4" />
@@ -182,8 +179,11 @@ const Characters = () => {
                         name: character.name,
                       })}
                       variant="destructive"
-                      className="h-8 w-8 rounded-full"
-                      onClick={() => openDeleteDialog(character)}
+                      className="h-10 w-10 rounded-full"
+                      onClick={(event) => {
+                        deleteOpener.current = event.currentTarget;
+                        openDeleteDialog(character);
+                      }}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -191,14 +191,17 @@ const Characters = () => {
                 )}
               </div>
 
-              <span className="text-foreground break-all max-w-48 text-center font-medium text-lg">
-                {character.name}
-              </span>
+              <span className="portrait-name">{character.name}</span>
+              <small>
+                {term("race", character.race)} ·{" "}
+                {term("class", character.class)} · {t("sheet.level")}{" "}
+                {number(character.level)}
+              </small>
             </div>
           ))}
 
           {/* Botão Adicionar Novo */}
-          <div className="flex flex-col items-center gap-3 group">
+          <div className="portrait add-portrait group">
             <button
               aria-label={t("characters.new")}
               className="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-dashed border-border hover:border-primary transition-all duration-300 flex items-center justify-center cursor-pointer bg-card/50 hover:bg-card"
@@ -212,29 +215,38 @@ const Characters = () => {
           </div>
         </div>
 
-        {page > 1 && (
-          <Button className="z-10" onClick={() => setPage(page - 1)}>
-            {t("common.previous")}
+        <div className="gallery-actions">
+          {page > 1 && (
+            <Button className="z-10" onClick={() => setPage(page - 1)}>
+              {t("common.previous")}
+            </Button>
+          )}
+          {list.data.more && (
+            <Button className="z-10" onClick={() => setPage(page + 1)}>
+              {t("common.next")}
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => setManagingMode(!managingMode)}
+            className="px-8 z-10"
+          >
+            {managingMode ? t("characters.done") : t("characters.manage")}
           </Button>
-        )}
-        {list.data.more && (
-          <Button className="z-10" onClick={() => setPage(page + 1)}>
-            {t("common.next")}
-          </Button>
-        )}
-        <Button
-          variant="outline"
-          size="lg"
-          onClick={() => setManagingMode(!managingMode)}
-          className="px-8 z-10"
-        >
-          {managingMode ? t("characters.done") : t("characters.manage")}
-        </Button>
+        </div>
       </div>
 
       {/* Dialog de Confirmação de Exclusão */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent
+          onCloseAutoFocus={(event) => {
+            if (deleteOpener.current?.isConnected) {
+              event.preventDefault();
+              deleteOpener.current.focus();
+            }
+          }}
+        >
           <AlertDialogHeader>
             <AlertDialogTitle>{t("characters.confirm")}</AlertDialogTitle>
             <AlertDialogDescription>
@@ -245,7 +257,7 @@ const Characters = () => {
             <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteCharacter}
-              className="bg-destructive hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {t("characters.delete")}
             </AlertDialogAction>

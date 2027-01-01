@@ -34,5 +34,7 @@
   "diceText": "Roll dice without leaving your sheet",
   "theme": "A touch of magic",
   "themeText": "A design inspired by medieval fantasy",
-  "notifications": "Notifications"
+  "notifications": "Notifications",
+  "gearHint": "Track items, quantities and descriptions",
+  "magicHint": "Record spell levels and mark prepared spells"
 }

@@ -8,6 +8,8 @@ Keep character sheets between tabletop sessions. Create a character, update heal
 
 The interface supports Brazilian Portuguese, English and Japanese. The top selector defaults to the browser language with a pt-BR fallback. Only the language preference goes into localStorage. i18next and react-i18next load local catalogs. Domain IDs map existing Portuguese database values to localized labels. Player names, equipment, spells and notes are unchanged.
 
+[Arcane Legacy · visual comparison and tests](docs/redesign/README.md)
+
 ![Character sheet](docs/screens/en/sheet.png)
 
 [Sign in](docs/screens/en/login.png) · [Characters](docs/screens/en/characters.png) · [Dice](docs/screens/en/dice.png) · [Mobile](docs/screens/en/mobile.png)

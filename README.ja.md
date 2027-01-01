@@ -4,6 +4,8 @@
 
 テーブルトークRPGのキャラクターシートをセッションの合間にも管理できるウェブアプリです。キャラクターごとに能力値やヒット・ポイントを更新し、装備、準備済みの呪文、冒険のメモを保存できます。シートを開いたままダイスも振れます。
 
+[Arcane Legacy · 画面比較とテスト結果](docs/redesign/README.md)
+
 ![キャラクターシート](docs/screens/ja/sheet.png)
 
 [ログイン](docs/screens/ja/login.png) · [キャラクター一覧](docs/screens/ja/characters.png) · [ダイスロール](docs/screens/ja/dice.png) · [スマートフォン表示](docs/screens/ja/mobile.png)

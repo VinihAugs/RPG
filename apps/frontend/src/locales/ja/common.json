@@ -34,5 +34,7 @@
   "diceText": "シートを開いたままダイスロール",
   "theme": "魔法の世界観",
   "themeText": "中世ファンタジーをイメージしたデザイン",
-  "notifications": "通知"
+  "notifications": "通知",
+  "gearHint": "アイテムの数量と説明を記録",
+  "magicHint": "呪文のレベルと準備状況を管理"
 }

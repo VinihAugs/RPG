@@ -1,3 +1,4 @@
+import "../folio.css";
 import { useTranslation } from "react-i18next";
 import { term, number } from "@/i18n";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -7,19 +8,25 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, Character, CharacterPatch } from "../lib/api";
 import { Button } from "../components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "../components/ui/card";
+import traveler from "../assets/traveler.svg";
+import { Progress } from "../components/ui/progress";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "../components/ui/tabs";
-import { ArrowLeft, Dices } from "lucide-react";
+import {
+  ArrowLeft,
+  Dices,
+  Heart,
+  Shield,
+  Star,
+  BookOpen,
+  Backpack,
+  Scroll,
+  WandSparkles,
+} from "lucide-react";
 import { useToast } from "../hooks/use-toast";
 import CharacterStats from "../components/character/CharacterStats";
 import CharacterCreationForm from "../components/character/CharacterCreationForm";
@@ -86,7 +93,7 @@ const CharacterSheet = () => {
 
   if (id === "new" || !character) {
     return (
-      <div className="min-h-screen bg-background p-3 md:p-8">
+      <div className="registry-width new-sheet">
         <div className="max-w-7xl mx-auto">
           <Button
             variant="outline"
@@ -98,9 +105,7 @@ const CharacterSheet = () => {
           </Button>
 
           <div className="mb-6">
-            <h1 className="text-3xl font-bold bg-gradient-mystical bg-clip-text text-transparent mb-2">
-              {t("characters.newTitle")}
-            </h1>
+            <h1 className="text-3xl mb-2">{t("characters.newTitle")}</h1>
             <p className="text-muted-foreground">{t("characters.newHint")}</p>
           </div>
 
@@ -110,56 +115,96 @@ const CharacterSheet = () => {
     );
   }
 
+  const { currentHp, maxHp, armorClass } = character.combat;
   return (
-    <div className="min-h-screen bg-background">
-      <div className="sticky top-0 z-50 bg-card/95 backdrop-blur-sm border-b border-border shadow-lg">
-        <div className="max-w-7xl mx-auto px-3 md:px-8 py-4">
-          <div className="flex flex-wrap gap-2 items-center justify-between">
-            <div className="flex min-w-0 items-center gap-4">
-              <Button
-                variant="outline"
-                onClick={() => navigate("/characters")}
-                size="sm"
-              >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {t("common.back")}
-              </Button>
-              <div>
-                <h1 className="break-all text-2xl font-bold text-foreground">
-                  {character.name}
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                  {term("race", character.race)} •{" "}
-                  {term("class", character.class)} • {t("sheet.level")}{" "}
-                  {number(character.level)}
-                </p>
-              </div>
-            </div>
-            <Button
-              aria-expanded={showDiceRoller}
-              onClick={() => setShowDiceRoller(!showDiceRoller)}
-              variant={showDiceRoller ? "default" : "outline"}
-            >
-              <Dices className="mr-2 h-4 w-4" />
-              {t("sheet.dice")}
-            </Button>
-          </div>
+    <main className="registry-width sheet">
+      <div className="sheet-tools">
+        <Button variant="outline" onClick={() => navigate("/characters")}>
+          <ArrowLeft size={16} />
+          {t("common.back")}
+        </Button>
+        <div className="rule" aria-hidden="true">
+          ✦
         </div>
+        <Button
+          aria-expanded={showDiceRoller}
+          onClick={() => setShowDiceRoller(!showDiceRoller)}
+          variant={showDiceRoller ? "default" : "outline"}
+        >
+          <Dices className="mr-2 h-4 w-4" />
+          {t("sheet.dice")}
+        </Button>
       </div>
-
-      <div className="max-w-7xl mx-auto p-3 md:p-8">
-        {showDiceRoller && (
-          <div className="mb-6">
-            <DiceRoller />
+      {showDiceRoller && <DiceRoller />}
+      <div className="folio">
+        <section className="profile">
+          <h2 className="ribbon">{t("sheet.main")}</h2>
+          <div className="likeness">
+            <img
+              src={character.avatarUrl || traveler}
+              alt=""
+              width="144"
+              height="144"
+            />
+            <div>
+              <h1>{character.name}</h1>
+              <p>
+                {term("race", character.race)} ·{" "}
+                {term("class", character.class)}
+              </p>
+              <strong>
+                {t("sheet.level")} {number(character.level)}
+              </strong>
+            </div>
           </div>
-        )}
-
-        <Tabs defaultValue="stats" className="w-full">
-          <TabsList className="grid w-full h-auto grid-cols-2 sm:grid-cols-4 mb-6">
-            <TabsTrigger value="stats">{t("sheet.stats")}</TabsTrigger>
-            <TabsTrigger value="equipment">{t("sheet.equipment")}</TabsTrigger>
-            <TabsTrigger value="spells">{t("sheet.spells")}</TabsTrigger>
-            <TabsTrigger value="notes">{t("sheet.notes")}</TabsTrigger>
+          <dl className="vitals">
+            <div>
+              <dt>
+                <Heart />
+                {t("sheet.hp")}
+              </dt>
+              <dd>
+                {number(currentHp)} / {number(maxHp)}
+                <Progress
+                  aria-label={t("sheet.hp")}
+                  value={(currentHp / maxHp) * 100}
+                />
+              </dd>
+            </div>
+            <div>
+              <dt>
+                <Shield />
+                {t("sheet.armor")}
+              </dt>
+              <dd>{number(armorClass)}</dd>
+            </div>
+            <div>
+              <dt>
+                <Star />
+                {t("sheet.xp")}
+              </dt>
+              <dd>{number(character.experience)} XP</dd>
+            </div>
+          </dl>
+        </section>
+        <Tabs defaultValue="stats" className="ledger">
+          <TabsList className="ledger-tabs">
+            <TabsTrigger value="stats">
+              <BookOpen aria-hidden size={17} />
+              {t("sheet.stats")}
+            </TabsTrigger>
+            <TabsTrigger value="equipment">
+              <Backpack aria-hidden size={17} />
+              {t("sheet.equipment")}
+            </TabsTrigger>
+            <TabsTrigger value="spells">
+              <WandSparkles aria-hidden size={17} />
+              {t("sheet.spells")}
+            </TabsTrigger>
+            <TabsTrigger value="notes">
+              <Scroll aria-hidden size={17} />
+              {t("sheet.notes")}
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="stats">
@@ -204,7 +249,7 @@ const CharacterSheet = () => {
           </TabsContent>
         </Tabs>
       </div>
-    </div>
+    </main>
   );
 };
 

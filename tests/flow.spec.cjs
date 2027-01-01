@@ -16,7 +16,27 @@ test("registro, ficha, sessão e isolamento", async ({ page }, info) => {
   const email = info.project.name + "@example.org";
   const password = "LocalTest!123";
   const button = (name) => page.getByRole("button", { name, exact: true });
+  const checkLayouts = async () => {
+    if (mobile) return;
+    const initial = page.viewportSize();
+    try {
+      for (const width of [320, 390, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: initial.height });
+        await checkWidth();
+      }
+      await page.evaluate(() => {
+        document.documentElement.style.zoom = "2";
+      });
+      await checkWidth();
+    } finally {
+      await page.evaluate(() =>
+        document.documentElement.style.removeProperty("zoom"),
+      );
+      await page.setViewportSize(initial);
+    }
+  };
   const shot = async (name) => {
+    if (name !== "mobile") await checkLayouts();
     await page.evaluate(() => window.scrollTo(0, 0));
     if (["login", "characters"].includes(name)) {
       const background = page.locator(".bg-cover").first();
@@ -32,6 +52,13 @@ test("registro, ficha, sessão e isolamento", async ({ page }, info) => {
         page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       )
       .toBe(true);
+    if (process.env.SCREENSHOTS && locale === "pt-BR" && name !== "mobile")
+      await page.screenshot({
+        path:
+          "docs/redesign/" + name + (mobile ? "-mobile" : "-desktop") + ".png",
+        animations: "disabled",
+        fullPage: true,
+      });
     if (process.env.SCREENSHOTS && mobile === (name === "mobile"))
       await page.screenshot({
         path:
@@ -44,6 +71,7 @@ test("registro, ficha, sessão e isolamento", async ({ page }, info) => {
   };
   const signup = async (email) => {
     await page.getByRole("tab", { name: t("auth.signup") }).click();
+    await checkLayouts();
     await page.fill("#signup-name", "Luna");
     await page.fill("#signup-email", email);
     await page.fill("#signup-password", password);
@@ -63,7 +91,13 @@ test("registro, ficha, sessão e isolamento", async ({ page }, info) => {
   await page.goto("/");
   await expect(language).toHaveValue(locale);
   await checkWidth();
-  await button(t("common.start")).click();
+  await shot("landing");
+  if (mobile) await button(t("common.start")).tap();
+  else {
+    await scan();
+    await button(t("common.start")).focus();
+    await page.keyboard.press("Enter");
+  }
 
   await expect(button(t("auth.enter"))).toBeVisible();
   await shot("login");
@@ -80,6 +114,7 @@ test("registro, ficha, sessão e isolamento", async ({ page }, info) => {
   await page.fill("#login-password", password);
   await button(t("auth.enter")).click();
   await button(t("characters.new")).click();
+  await checkLayouts();
   await page.fill("#name", "星の守り手 Lyra da Lua do Vale das Sombras");
   await checkWidth();
   for (const [i, name] of [t("race.elf"), t("class.wizard")].entries()) {
@@ -166,6 +201,7 @@ test("registro, ficha, sessão e isolamento", async ({ page }, info) => {
   await button("d20").click();
   await expect(page.getByText(t("dice.total"), { exact: true })).toBeVisible();
   await shot("dice");
+  await scan();
   await button(t("common.back")).click();
   await expect(button("Lyra da Lua")).toBeVisible();
   await shot("characters");
@@ -185,9 +221,16 @@ test("registro, ficha, sessão e isolamento", async ({ page }, info) => {
   await page.fill("#login-password", password);
   await button(t("auth.enter")).click();
   await button(t("characters.manage")).click();
-  await button(
+  const opener = button(
     t("characters.deleteName").replace("{{name}}", "Lyra da Lua"),
-  ).click();
+  );
+  await opener.click();
+  await expect(button(t("common.cancel"))).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(opener).toBeFocused();
+  await opener.click();
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await scan();
   await checkWidth();
   await button(t("characters.delete")).click();
   await expect(page.getByText("Lyra da Lua")).toHaveCount(0);

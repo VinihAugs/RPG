@@ -18,7 +18,7 @@
   "createError": "Could not create character",
   "create": "Create character",
   "newTitle": "New character",
-  "newHint": "Enter the basics for your D&D 5e character sheet",
+  "newHint": "Enter the basics for your character sheet.",
   "basics": "Basic information",
   "basicsHint": "Choose a name, race and class",
   "characterName": "Character name *",

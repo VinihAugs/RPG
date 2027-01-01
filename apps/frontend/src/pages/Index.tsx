@@ -1,92 +1,55 @@
 import { useTranslation } from "react-i18next";
-
 import { useNavigate } from "react-router-dom";
 import { Button } from "../components/ui/button";
-import { Sparkles, Dices, Scroll, Users } from "lucide-react";
+import { ArrowRight, Dices, Scroll, Backpack, BookOpen } from "lucide-react";
 import heroBg from "../assets/citadel.svg?no-inline";
 
-const Index = () => {
+export default function Index() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-
   const features = [
-    {
-      icon: Users,
-      title: t("common.many"),
-      description: t("common.manyText"),
-    },
-    {
-      icon: Scroll,
-      title: t("common.sheets"),
-      description: t("common.sheetsText"),
-    },
-    {
-      icon: Dices,
-      title: t("dice.roller"),
-      description: t("common.diceText"),
-    },
-    {
-      icon: Sparkles,
-      title: t("common.theme"),
-      description: t("common.themeText"),
-    },
-  ];
-
+    [Scroll, t("common.sheets"), t("common.sheetsText")],
+    [Dices, t("dice.roller"), t("common.diceText")],
+    [Backpack, t("sheet.equipment"), t("common.gearHint")],
+    [BookOpen, t("sheet.spells"), t("common.magicHint")],
+  ] as const;
   return (
-    <div className="min-h-screen w-full relative overflow-hidden">
-      <div
-        className="absolute inset-0 bg-cover bg-center"
-        style={{
-          backgroundImage: `url("${heroBg}")`,
-          filter: "brightness(0.48)",
-        }}
-      />
-
-      <div className="relative z-10">
-        <div className="container mx-auto px-4 py-16">
-          <div className="text-center mb-16 pt-12">
-            <div className="flex justify-center mb-6">
-              <div className="relative">
-                <Sparkles className="h-20 w-20 text-primary animate-pulse" />
-                <div className="absolute inset-0 blur-xl bg-primary/50 animate-pulse" />
-              </div>
-            </div>
-
-            <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold mb-6 bg-gradient-mystical bg-clip-text text-transparent">
-              Arcane Registry
-            </h1>
-
-            <p className="text-xl md:text-2xl text-foreground/90 mb-8 max-w-2xl mx-auto">
-              {t("common.hero")}
-            </p>
-
-            <Button
-              onClick={() => navigate("/auth")}
-              size="lg"
-              className="text-lg px-8 py-6 shadow-glow hover:shadow-glow transition-all"
-            >
-              {t("common.start")}
-            </Button>
+    <main className="portal">
+      <section className="vista">
+        <div
+          className="bg-cover landscape"
+          style={{ backgroundImage: `url("${heroBg}")` }}
+        />
+        <div className="registry-width">
+          <div className="inscription" aria-hidden="true">
+            <span />✦<span />
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
-            {features.map((feature, index) => (
-              <div
-                key={index}
-                className="bg-card/80 backdrop-blur-sm p-6 rounded-lg border border-border/50 hover:shadow-glow transition-all"
-              >
-                <feature.icon className="h-10 w-10 text-primary mb-4" />
-                <h3 className="text-lg font-bold mb-2">{feature.title}</h3>
-                <p className="text-sm text-muted-foreground">
-                  {feature.description}
-                </p>
-              </div>
-            ))}
-          </div>
+          <h1>
+            Arcane
+            <br />
+            <em>Registry</em>
+          </h1>
+          <p>{t("common.hero")}</p>
+          <Button size="lg" onClick={() => navigate("/auth")}>
+            {t("common.start")}
+            <ArrowRight aria-hidden />
+          </Button>
         </div>
+      </section>
+      <div className="registry-width features">
+        {features.map(([Icon, title, description]) => (
+          <article key={title}>
+            <div className="seal">
+              <Icon aria-hidden />
+            </div>
+            <h2>{title}</h2>
+            <p>{description}</p>
+          </article>
+        ))}
       </div>
-    </div>
+      <div className="inscription" aria-hidden="true">
+        <span />◆<span />
+      </div>
+    </main>
   );
-};
-
-export default Index;
+}

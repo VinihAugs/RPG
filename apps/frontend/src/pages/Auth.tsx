@@ -21,7 +21,7 @@ import { Label } from "../components/ui/label";
 import { useToast } from "../hooks/use-toast";
 import { useGoogleAuth } from "../hooks/useGoogleAuth";
 import heroBg from "../assets/citadel.svg?no-inline";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 const Auth = () => {
   const { t } = useTranslation();
@@ -130,27 +130,25 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen w-full relative overflow-hidden">
+    <div className="gate">
       <div
-        className="absolute inset-0 bg-cover bg-center"
+        className="bg-cover landscape"
         style={{
           backgroundImage: `url("${heroBg}")`,
-          filter: "brightness(0.64) blur(1px)",
         }}
       />
 
-      <div className="relative z-10 flex items-center justify-center min-h-screen p-4">
-        <Card className="w-full max-w-md backdrop-blur-sm bg-card/90 shadow-card border-border/50">
+      <div className="gate-content registry-width">
+        <Card className="login-panel">
           <CardHeader className="space-y-1 text-center">
-            <div className="flex justify-center mb-4">
-              <div className="relative">
-                <Sparkles className="h-12 w-12 text-primary animate-pulse" />
-                <div className="absolute inset-0 blur-xl bg-primary/50 animate-pulse" />
-              </div>
-            </div>
-            <CardTitle className="text-3xl font-bold bg-gradient-mystical bg-clip-text text-transparent">
-              Arcane Registry
-            </CardTitle>
+            <img
+              className="mx-auto mb-3"
+              src="/crest.svg"
+              width="49"
+              height="49"
+              alt=""
+            />
+            <CardTitle className="text-3xl">Arcane Registry</CardTitle>
             <CardDescription className="text-muted-foreground">
               {t("auth.tagline")}
             </CardDescription>

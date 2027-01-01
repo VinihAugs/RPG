@@ -34,5 +34,7 @@
   "diceText": "Sistema integrado para rolar dados durante as sessões",
   "theme": "Interface Mágica",
   "themeText": "Design inspirado em fantasia medieval e aventuras épicas",
-  "notifications": "Notificações"
+  "notifications": "Notificações",
+  "gearHint": "Registre itens, quantidades e descrições",
+  "magicHint": "Organize magias por círculo e marque as preparadas"
 }

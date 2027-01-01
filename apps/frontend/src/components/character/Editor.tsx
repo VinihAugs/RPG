@@ -49,7 +49,7 @@ export default function Editor({ kind, character: c, save, busy }: Props) {
         : t("sheet.spells");
   const form = (
     <form
-      className="bg-card border rounded-lg p-4 space-y-4 mb-4"
+      className="scribe space-y-4"
       onSubmit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
@@ -261,8 +261,8 @@ export default function Editor({ kind, character: c, save, busy }: Props) {
     </form>
   );
   return stats ? (
-    <details className="mb-4">
-      <summary className="cursor-pointer text-secondary">{title}</summary>
+    <details className="edit-fold">
+      <summary className="cursor-pointer">{title}</summary>
       {form}
     </details>
   ) : (

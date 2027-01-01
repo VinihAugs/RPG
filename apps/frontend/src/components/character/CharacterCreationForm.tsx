@@ -94,12 +94,12 @@ const CharacterCreationForm = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="creation" onSubmit={handleSubmit}>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-purple-300" />
+              <Sparkles className="h-5 w-5 text-primary" />
               {t("characters.basics")}
             </CardTitle>
             <CardDescription>{t("characters.basicsHint")}</CardDescription>
@@ -221,7 +221,7 @@ const CharacterCreationForm = () => {
                 <div className="text-sm text-muted-foreground mb-1">
                   {t("sheet.hp")}
                 </div>
-                <div className="text-3xl font-bold text-purple-300">
+                <div className="text-3xl font-bold text-primary">
                   {formData.class ? stats.maxHp : "?"}
                 </div>
               </div>
